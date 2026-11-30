@@ -1,0 +1,47 @@
+<main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
+    <p class="remah"><a href="{{dasar}}dosen/dashboard.php" class="tautan">Workspace / Dosen</a> / Mata kuliah</p>
+
+    <section class="kartu mt-5 p-6 lg:p-8">
+        <p class="label-kecil">Kode mata kuliah · {{mk.kode}}</p>
+        <h1 class="judul-halaman mt-3">{{mk.nama}}</h1>
+        {{#mk.deskripsi}}
+            <p class="teks-sekunder mt-3">{{mk.deskripsi}}</p>
+        {{/mk.deskripsi}}
+        <div class="mt-6 flex flex-wrap gap-5 text-sm text-slate">
+            <span>{{mk.jumlahMahasiswa}} mahasiswa terdaftar</span>
+            <span>{{mk.jumlahTugas}} tugas</span>
+        </div>
+    </section>
+
+    <section class="mt-8" aria-labelledby="judul-tugas">
+        <h2 id="judul-tugas" class="judul-bagian">Daftar tugas</h2>
+        <p class="teks-sekunder mt-2">Lihat tugas dan file yang dikumpulkan mahasiswa.</p>
+
+        {{^adaTugas}}
+            <div class="kartu mt-5 p-6">
+                <h3 class="font-bold">Belum ada tugas</h3>
+                <p class="teks-sekunder mt-2">Belum ada tugas yang dibuat untuk mata kuliah ini.</p>
+            </div>
+        {{/adaTugas}}
+
+        {{#adaTugas}}
+            <ul class="mt-5 space-y-4">
+                {{#daftarTugas}}
+                    <li class="kartu p-6">
+                        <h3 class="text-xl font-bold">{{judul}}</h3>
+                        {{#deskripsi}}
+                            <p class="mt-3 text-sm leading-6 text-slate">{{deskripsi}}</p>
+                        {{/deskripsi}}
+                        <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate">
+                            <span>Deadline: {{deadline}}</span>
+                            <span>{{jumlahPengumpulan}} / {{jumlahMahasiswa}} pengumpulan</span>
+                        </div>
+                        <a href="{{alamat}}" class="tombol tombol-emas mt-5 w-full sm:w-auto">
+                            Lihat file pengumpulan
+                        </a>
+                    </li>
+                {{/daftarTugas}}
+            </ul>
+        {{/adaTugas}}
+    </section>
+</main>

@@ -1,11 +1,11 @@
-<?php
+﻿<?php
 // =====================================================================
-// app/tampilan.php — memisahkan LOGIKA dan TAMPILAN (HTML)
+// app/tampilan.php â€” memisahkan LOGIKA dan TAMPILAN (HTML)
 //
-//   public/<halaman>.php          → LOGIKA saja: keamanan, guard, validasi, query
-//   app/tampilan/<halaman>.html   → HTML murni + class Tailwind CSS, TANPA kode PHP
-//   app/tampilan/layout/*.html    → bingkai bersama: kepala, sidebar, topbar, flash, modal
-//   app/tampilan/komponen/*.html  → potongan kecil: avatar, lencana, panah pilihan
+//   public/<halaman>.php          â†’ LOGIKA saja: keamanan, guard, validasi, query
+//   app/tampilan/<halaman>.html   â†’ HTML murni + class Tailwind CSS, TANPA kode PHP
+//   app/tampilan/layout/*.html    â†’ bingkai bersama: kepala, sidebar, topbar, flash, modal
+//   app/tampilan/komponen/*.html  â†’ potongan kecil: avatar, lencana, panah pilihan
 //
 // Di akhir file logika, data dikirim ke tampilan:
 //     tampilkanHalaman('mahasiswa/dashboard', [
@@ -62,13 +62,22 @@ function dataUmum(string $judulHalaman): array
 function dataTataLetak(array $pengguna, string $menuAktif): array
 {
     $adalahAdmin = $pengguna['peran'] === 'admin';
-    $daftarMk = $adalahAdmin ? semuaMataKuliah() : mataKuliahDisetujui($pengguna['id']);
+    $adalahDosen = $pengguna['peran'] === 'dosen';
+
+    if ($adalahAdmin) {
+        $daftarMk = semuaMataKuliah();
+    } elseif ($adalahDosen) {
+        $daftarMk = mataKuliahDosen((int) $pengguna['id']);
+    } else {
+        $daftarMk = mataKuliahDisetujui((int) $pengguna['id']);
+    }
+
     $jumlahMenunggu = $adalahAdmin ? jumlahPengajuanMenunggu() : 0;
 
-    // Pilihan mata kuliah di topbar mengikuti ?mk= pada alamat halaman.
     $idMkTerpilih = ambilId(ambilGet('mk'));
     $mkAktif = null;
     $opsiMk = ['' => $daftarMk ? 'Semua mata kuliah' : 'Belum ada mata kuliah'];
+
     foreach ($daftarMk as $mk) {
         $opsiMk[$mk['id']] = $mk['nama'];
         if ((int) $mk['id'] === $idMkTerpilih) {
@@ -76,19 +85,26 @@ function dataTataLetak(array $pengguna, string $menuAktif): array
         }
     }
 
-    // Setiap menu: [kunci, label sidebar, label navigasi bawah (HP), alamat]
-    $daftarMenu = $adalahAdmin
-        ? [
+    if ($adalahAdmin) {
+        $daftarMenu = [
             ['dashboard', 'Dashboard', 'Beranda', 'admin/dashboard.php'],
             ['tugas', 'Daftar tugas', 'Tugas', 'admin/tugas.php'],
             ['matkul', 'Mata kuliah', 'Matkul', 'admin/matkul.php'],
             ['anggota', 'Anggota', 'Anggota', 'admin/anggota.php'],
-        ]
-        : [
+        ];
+    } elseif ($adalahDosen) {
+        $daftarMenu = [
+            ['dashboard', 'Dashboard', 'Beranda', 'dosen/dashboard.php'],
+            ['matkul', 'Mata kuliah', 'Matkul', 'dosen/matkul.php'],
+        ];
+    } else {
+        $daftarMenu = [
             ['dashboard', 'Dashboard', 'Beranda', 'mahasiswa/dashboard.php'],
             ['tugas', 'Daftar tugas', 'Tugas', 'mahasiswa/tugas.php'],
             ['matkul', 'Pilih mata kuliah', 'Gabung', 'mahasiswa/matkul.php'],
         ];
+    }
+
     $menuUtama = [];
     foreach ($daftarMenu as [$kunci, $labelSidebar, $labelBawah, $alamat]) {
         $menuUtama[] = [
@@ -102,21 +118,27 @@ function dataTataLetak(array $pengguna, string $menuAktif): array
 
     return [
         'adalahAdmin' => $adalahAdmin,
+        'adalahDosen' => $adalahDosen,
         'menuUtama' => $menuUtama,
         'profilAktif' => $menuAktif === 'profil',
         'avatarPengguna' => dataAvatar($pengguna),
         'alamatDashboard' => url(dashboardUntuk($pengguna['peran'])),
-        'aksiTopbar' => url($adalahAdmin ? 'admin/tugas.php' : 'mahasiswa/tugas.php'),
+        'aksiTopbar' => url(
+            $adalahAdmin
+                ? 'admin/tugas.php'
+                : ($adalahDosen ? 'dosen/matkul.php' : 'mahasiswa/tugas.php')
+        ),
         'opsiMkTopbar' => dataOpsi($opsiMk, $mkAktif ? (int) $mkAktif['id'] : ''),
         'adaMkTopbar' => (bool) $daftarMk,
         'infoTopbar' => $mkAktif
-            ? jumlahAnggotaDisetujui((int) $mkAktif['id']) . ' / ' . $mkAktif['kapasitas'] . ' anggota'
-            : count($daftarMk) . ($adalahAdmin ? ' mata kuliah' : ' mata kuliah diikuti'),
-        'labelPeran' => $adalahAdmin ? 'Admin' : 'Mahasiswa',
+            ? ($adalahDosen
+                ? $mkAktif['jumlah_mahasiswa'] . ' mahasiswa'
+                : jumlahAnggotaDisetujui((int) $mkAktif['id']) . ' / ' . $mkAktif['kapasitas'] . ' anggota')
+            : count($daftarMk) . ' mata kuliah',
+        'labelPeran' => $adalahAdmin ? 'Admin' : ($adalahDosen ? 'Dosen' : 'Mahasiswa'),
         'semester' => semesterSekarang(),
     ];
 }
-
 // ===== BAGIAN 4: PESAN FLASH =====
 // Dipisah menjadi toast (hilang sendiri) dan dialog (desain m12/m13/m02).
 function dataFlash(array $daftarFlash): array
@@ -138,3 +160,4 @@ function dataFlash(array $daftarFlash): array
     }
     return ['adaToast' => (bool) $toast, 'toast' => $toast, 'dialog' => $dialog];
 }
+

@@ -1,5 +1,5 @@
-{{! =====================================================================
-    app/tampilan/layout/sidebar.html — navigasi samping layar lebar (desain 10/20)
+﻿{{! =====================================================================
+    app/tampilan/layout/sidebar.html â€” navigasi samping layar lebar (desain 10/20)
     Menu berbeda untuk admin & mahasiswa (PRD bagian 9); menu aktif berwarna gold.
     Data dari dataTataLetak() di app/tampilan.php: menuUtama, adalahAdmin,
     alamatDashboard, avatarPengguna, profilAktif.
@@ -25,9 +25,9 @@
     </nav>
 
     <div class="mt-6 rounded-lg bg-navy-muda p-4">
-        <p class="label-emas">{{#adalahAdmin}}Akses admin{{/adalahAdmin}}{{^adalahAdmin}}Akses mahasiswa{{/adalahAdmin}}</p>
+        <p class="label-emas">{{#adalahAdmin}}Akses admin{{/adalahAdmin}}{{#adalahDosen}}Akses dosen{{/adalahDosen}}{{^adalahAdmin}}{{^adalahDosen}}Akses mahasiswa{{/adalahDosen}}{{/adalahAdmin}}</p>
         <p class="mt-3 text-xs leading-5 text-white/90">
-            {{#adalahAdmin}}Kelola mata kuliah, tugas, dan persetujuan anggota.{{/adalahAdmin}}{{^adalahAdmin}}Lihat tugas mata kuliahmu. Atur progresmu sendiri.{{/adalahAdmin}}
+            {{#adalahAdmin}}Kelola mata kuliah, tugas, dan persetujuan anggota.{{/adalahAdmin}}{{#adalahDosen}}Akses mata kuliah yang ditugaskan dan file pengumpulan mahasiswa.{{/adalahDosen}}{{^adalahAdmin}}{{^adalahDosen}}Lihat tugas mata kuliahmu. Atur progresmu sendiri.{{/adalahDosen}}{{/adalahAdmin}}
         </p>
     </div>
 
@@ -45,3 +45,4 @@
         </form>
     </div>
 </aside>
+

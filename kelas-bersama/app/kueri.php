@@ -263,3 +263,79 @@ function tugasTerdekatAdmin(): ?array
         ORDER BY t.deadline ASC LIMIT 1")->fetch();
     return $baris ?: null;
 }
+
+ // ===== BAGIAN 6: QUERY DOSEN =====
+
+function mataKuliahDosen(int $idDosen): array
+{
+    $query = db()->prepare("SELECT mk.id, mk.kode, mk.nama, mk.deskripsi, mk.kapasitas,
+            (SELECT COUNT(*) FROM pendaftaran p
+                WHERE p.mata_kuliah_id = mk.id AND p.status = 'disetujui') AS jumlah_mahasiswa,
+            (SELECT COUNT(*) FROM tugas t
+                WHERE t.mata_kuliah_id = mk.id) AS jumlah_tugas
+        FROM dosen_mata_kuliah dm
+        JOIN mata_kuliah mk ON mk.id = dm.mata_kuliah_id
+        WHERE dm.dosen_id = ?
+        ORDER BY mk.nama ASC");
+    $query->execute([$idDosen]);
+    return $query->fetchAll();
+}
+
+function daftarTugasDosen(int $idDosen, int $idMatkul): array
+{
+    $query = db()->prepare("SELECT t.id, t.judul, t.deskripsi, t.deadline, t.dibuat,
+            (SELECT COUNT(*) FROM pendaftaran p
+                WHERE p.mata_kuliah_id = t.mata_kuliah_id AND p.status = 'disetujui') AS jumlah_mahasiswa,
+            (SELECT COUNT(*) FROM tugas_mahasiswa tm
+                JOIN pendaftaran p ON p.pengguna_id = tm.pengguna_id
+                    AND p.mata_kuliah_id = t.mata_kuliah_id
+                    AND p.status = 'disetujui'
+                WHERE tm.tugas_id = t.id AND tm.hasil_file IS NOT NULL) AS jumlah_pengumpulan
+        FROM tugas t
+        JOIN dosen_mata_kuliah dm ON dm.mata_kuliah_id = t.mata_kuliah_id
+        WHERE dm.dosen_id = ? AND t.mata_kuliah_id = ?
+        ORDER BY t.deadline DESC");
+    $query->execute([$idDosen, $idMatkul]);
+    return $query->fetchAll();
+}
+
+function daftarHasilTugasDosen(int $idDosen, int $idTugas): array
+{
+    $query = db()->prepare("SELECT tm.tugas_id, tm.pengguna_id, tm.hasil_file, tm.hasil_nama,
+            tm.hasil_mime, tm.hasil_ukuran, tm.diunggah, tm.status,
+            pg.nama AS mahasiswa_nama, pg.email AS mahasiswa_email
+        FROM tugas t
+        JOIN dosen_mata_kuliah dm ON dm.mata_kuliah_id = t.mata_kuliah_id
+        JOIN tugas_mahasiswa tm ON tm.tugas_id = t.id
+        JOIN pendaftaran p ON p.pengguna_id = tm.pengguna_id
+            AND p.mata_kuliah_id = t.mata_kuliah_id
+            AND p.status = 'disetujui'
+        JOIN pengguna pg ON pg.id = tm.pengguna_id
+        WHERE dm.dosen_id = ?
+            AND t.id = ?
+            AND tm.hasil_file IS NOT NULL
+        ORDER BY pg.nama ASC");
+    $query->execute([$idDosen, $idTugas]);
+    return $query->fetchAll();
+}
+
+ // ===== BAGIAN 7: QUERY PENUGASAN DOSEN (ADMIN) =====
+
+function daftarAkunDosen(): array
+{
+    return db()->query("SELECT id, nama, email
+        FROM pengguna
+        WHERE peran = 'dosen'
+        ORDER BY nama ASC")->fetchAll();
+}
+
+function dosenUntukMataKuliah(int $idMatkul): array
+{
+    $query = db()->prepare("SELECT pg.id, pg.nama, pg.email
+        FROM dosen_mata_kuliah dm
+        JOIN pengguna pg ON pg.id = dm.dosen_id
+        WHERE dm.mata_kuliah_id = ?
+        ORDER BY pg.nama ASC");
+    $query->execute([$idMatkul]);
+    return $query->fetchAll();
+}

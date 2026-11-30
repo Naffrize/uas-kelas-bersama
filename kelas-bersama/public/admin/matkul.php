@@ -1,7 +1,7 @@
-<?php
+﻿<?php
 // =====================================================================
-// public/admin/matkul.php — LOGIKA kelola mata kuliah (F-10..F-13)
-// Tampilan (HTML): app/tampilan/admin/matkul.html (desain 26 "Kelas" → "Mata kuliah";
+// public/admin/matkul.php â€” LOGIKA kelola mata kuliah (F-10..F-13)
+// Tampilan (HTML): app/tampilan/admin/matkul.html (desain 26 "Kelas" â†’ "Mata kuliah";
 // modal m06 buat, m07 edit, m08 hapus, m13 tersimpan).
 // Form dikirim ke matkul-simpan.php dan matkul-hapus.php.
 // =====================================================================
@@ -31,6 +31,7 @@ foreach ($daftarMataKuliah as $baris) {
         'jumlahMenunggu' => (int) $baris['jumlah_menunggu'],
         'jumlahTugas' => (int) $baris['jumlah_tugas'],
         'penuh' => (int) $baris['jumlah_anggota'] >= (int) $baris['kapasitas'],
+        'daftarDosen' => dosenUntukMataKuliah((int) $baris['id']),
     ];
 }
 
@@ -66,5 +67,9 @@ tampilkanHalaman('admin/matkul', [
     'jumlahMataKuliah' => count($kartu),
     'adaMataKuliah' => (bool) $kartu,
     'daftarMataKuliah' => $kartu,
+    'daftarDosenGlobal' => daftarAkunDosen(),
     'daftarModalForm' => $daftarModalForm,
 ]);
+
+
+

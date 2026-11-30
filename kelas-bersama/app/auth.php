@@ -1,6 +1,6 @@
-<?php
+﻿<?php
 // =====================================================================
-// app/auth.php — status login, guard peran, dan "Ingat saya" (aturan 2, 4, 5)
+// app/auth.php â€” status login, guard peran, dan "Ingat saya" (aturan 2, 4, 5)
 //
 // Halaman terlindungi memanggil guard di baris awal:
 //     $pengguna = wajibLogin();      // admin & mahasiswa
@@ -73,7 +73,11 @@ function keluarkanPengguna(): void
 
 function dashboardUntuk(string $peran): string
 {
-    return $peran === 'admin' ? 'admin/dashboard.php' : 'mahasiswa/dashboard.php';
+    return match ($peran) {
+        'admin' => 'admin/dashboard.php',
+        'dosen' => 'dosen/dashboard.php',
+        default => 'mahasiswa/dashboard.php',
+    };
 }
 
 // ===== BAGIAN 3: GUARD =====
@@ -109,6 +113,14 @@ function wajibMahasiswa(): array
     return $pengguna;
 }
 
+function wajibDosen(): array
+{
+    $pengguna = wajibLogin();
+    if ($pengguna['peran'] !== 'dosen') {
+        tampilkanGalat(403, 'Akses ditolak', 'Halaman ini khusus dosen. Silakan kembali ke dashboard Anda.');
+    }
+    return $pengguna;
+}
 // Halaman tamu: pengguna yang sudah login langsung diarahkan ke dashboard-nya.
 function wajibTamu(): void
 {
@@ -127,7 +139,11 @@ function alamatSetelahLogin(array $akun): string
     $dasar = urlDasar();
     if (is_string($tujuan) && str_starts_with($tujuan, $dasar) && !preg_match('#//|\\\\#', $tujuan)) {
         $relatif = substr($tujuan, strlen($dasar));
-        $awalanBoleh = [$akun['peran'] === 'admin' ? 'admin/' : 'mahasiswa/', 'profil.php', 'unduh.php'];
+        $awalanBoleh = match ($akun['peran']) {
+            'admin' => ['admin/', 'profil.php', 'unduh.php'],
+            'dosen' => ['dosen/', 'profil.php', 'unduh.php'],
+            default => ['mahasiswa/', 'profil.php', 'unduh.php'],
+        };
         foreach ($awalanBoleh as $awalan) {
             if (str_starts_with($relatif, $awalan)) {
                 return $relatif;
@@ -202,3 +218,6 @@ function hapusSemuaTokenIngat(int $idPengguna): void
     db()->prepare('DELETE FROM token_ingat WHERE pengguna_id = ?')->execute([$idPengguna]);
     aturCookieIngat('', time() - 3600);
 }
+
+
+

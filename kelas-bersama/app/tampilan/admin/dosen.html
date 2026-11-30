@@ -1,0 +1,85 @@
+﻿<main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="remah">Workspace / Admin / Dosen</p>
+            <h1 class="judul-halaman mt-3">Kelola akun dosen.</h1>
+            <p class="teks-sekunder mt-2">Buat dan kelola akun dosen yang dapat ditugaskan ke mata kuliah.</p>
+        </div>
+        <a href="{{dasar}}admin/matkul.php" class="tombol tombol-putih w-full sm:w-auto">Kelola mata kuliah</a>
+    </div>
+
+    <section class="kartu mt-8 p-6">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <p class="text-sm text-slate">Total akun dosen</p>
+                <p class="mt-2 text-3xl font-bold">{{jumlahDosen}}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="kartu mt-6 p-6">
+        <h2 class="judul-bagian">Tambah akun dosen</h2>
+        <p class="mt-2 text-sm text-slate">Buat akun dosen agar dapat ditugaskan ke mata kuliah.</p>
+
+        <form method="post" action="{{dasar}}admin/dosen-simpan.php" class="mt-5 space-y-4">
+            <input type="hidden" name="csrf" value="{{csrf}}">
+
+            <div>
+                <label for="nama-dosen" class="mb-2 block text-sm font-medium">Nama lengkap</label>
+                <input id="nama-dosen" name="nama" type="text" maxlength="100" required class="masukan" placeholder="Nama dosen">
+            </div>
+
+            <div>
+                <label for="email-dosen" class="mb-2 block text-sm font-medium">Email</label>
+                <input id="email-dosen" name="email" type="email" maxlength="120" required class="masukan" placeholder="email@kampus.ac.id">
+            </div>
+
+            <div>
+                <label for="sandi-dosen" class="mb-2 block text-sm font-medium">Kata sandi</label>
+                <input id="sandi-dosen" name="sandi" type="password" minlength="8" maxlength="72" required class="masukan" placeholder="Minimal 8 karakter">
+            </div>
+
+            <div>
+                <label for="konfirmasi-dosen" class="mb-2 block text-sm font-medium">Konfirmasi kata sandi</label>
+                <input id="konfirmasi-dosen" name="konfirmasi" type="password" minlength="8" maxlength="72" required class="masukan" placeholder="Ulangi kata sandi">
+            </div>
+
+            <button type="submit" class="tombol tombol-emas w-full sm:w-auto">Buat akun dosen</button>
+        </form>
+    </section>
+    <section class="kartu mt-6 p-6">
+        <h2 class="judul-bagian">Daftar akun dosen</h2>
+        <p class="mt-2 text-sm text-slate">Akun dosen dapat ditugaskan untuk mengakses mata kuliah tertentu.</p>
+
+        {{^adaDosen}}
+            <div class="mt-5 rounded-xl bg-warm p-5">
+                <p class="font-semibold">Belum ada akun dosen.</p>
+                <p class="mt-2 text-sm text-slate">Akun dosen yang dibuat akan muncul di sini.</p>
+            </div>
+        {{/adaDosen}}
+
+        {{#adaDosen}}
+            <div class="mt-5 overflow-x-auto">
+                <table class="w-full min-w-[600px] text-left text-sm">
+                    <thead>
+                        <tr class="border-b text-slate">
+                            <th class="px-3 py-3 font-medium">Nama</th>
+                            <th class="px-3 py-3 font-medium">Email</th>
+                            <th class="px-3 py-3 font-medium">Tanggal dibuat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#daftarDosen}}
+                            <tr class="border-b last:border-0">
+                                <td class="px-3 py-4 font-medium">{{nama}}</td>
+                                <td class="px-3 py-4">{{email}}</td>
+                                <td class="px-3 py-4">{{dibuat}}</td>
+                            </tr>
+                        {{/daftarDosen}}
+                    </tbody>
+                </table>
+            </div>
+        {{/adaDosen}}
+    </section>
+</main>
+

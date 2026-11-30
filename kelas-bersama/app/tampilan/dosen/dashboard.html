@@ -1,0 +1,53 @@
+<main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
+    <p class="remah">Workspace / Dosen</p>
+    <h1 class="judul-halaman mt-3">{{salam}}, {{namaDepan}}.</h1>
+    <p class="teks-sekunder mt-2">Pantau mata kuliah dan pengumpulan tugas mahasiswa.</p>
+
+    <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="kartu p-5 lg:p-6">
+            <p class="text-sm text-slate">Mata kuliah</p>
+            <p class="mt-3 text-4xl font-bold">{{kartu.mataKuliah}}</p>
+            <p class="mt-3 text-xs text-slate">Mata kuliah ditugaskan</p>
+        </div>
+        <div class="kartu p-5 lg:p-6">
+            <p class="text-sm text-slate">Total tugas</p>
+            <p class="mt-3 text-4xl font-bold">{{kartu.tugas}}</p>
+            <p class="mt-3 text-xs text-slate">Dari seluruh mata kuliah</p>
+        </div>
+        <div class="kartu p-5 lg:p-6">
+            <p class="text-sm text-slate">File pengumpulan</p>
+            <p class="mt-3 text-4xl font-bold">{{kartu.pengumpulan}}</p>
+            <p class="mt-3 text-xs text-slate">File mahasiswa terkumpul</p>
+        </div>
+    </div>
+
+    <section class="mt-8" aria-labelledby="judul-matkul">
+        <h2 id="judul-matkul" class="judul-bagian">Mata kuliah yang ditugaskan</h2>
+        <p class="teks-sekunder mt-2">Pilih mata kuliah untuk melihat tugas dan file pengumpulan mahasiswa.</p>
+
+        {{^adaMataKuliah}}
+            <div class="kartu mt-5 p-6">
+                <h3 class="font-bold">Belum ada mata kuliah</h3>
+                <p class="teks-sekunder mt-2">Admin belum menugaskan mata kuliah kepada akun Anda.</p>
+            </div>
+        {{/adaMataKuliah}}
+
+        {{#adaMataKuliah}}
+            <ul class="mt-5 grid gap-4 lg:grid-cols-2">
+                {{#daftarMataKuliah}}
+                    <li>
+                        <a href="{{alamat}}" class="kartu block p-6 transition hover:border-slate/40 hover:bg-warm">
+                            <p class="label-kecil">Kode MK · {{kode}}</p>
+                            <h3 class="mt-3 text-xl font-bold">{{nama}}</h3>
+                            <div class="mt-5 flex flex-wrap gap-4 text-sm text-slate">
+                                <span>{{jumlahMahasiswa}} mahasiswa</span>
+                                <span>{{jumlahTugas}} tugas</span>
+                            </div>
+                            <span class="tautan mt-5 inline-flex">Lihat tugas dan pengumpulan</span>
+                        </a>
+                    </li>
+                {{/daftarMataKuliah}}
+            </ul>
+        {{/adaMataKuliah}}
+    </section>
+</main>
