@@ -158,6 +158,8 @@ function ambilId(string $nilai): int
 
 const NAMA_BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const NAMA_BULAN_PENDEK = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const PILIHAN_ANGKATAN = ['23' => 'Angkatan 23', '24' => 'Angkatan 24', '25' => 'Angkatan 25', '26' => 'Angkatan 26'];
+const PILIHAN_KELAS = ['A' => 'Kelas A', 'B' => 'Kelas B', 'C' => 'Kelas C', 'D' => 'Kelas D'];
 
 // "2026-11-19 23:59:00" → "19 November 2026, 23.59 WITA"
 function formatTanggalIndo(?string $waktu, bool $denganJam = true): string
@@ -260,6 +262,8 @@ function semesterSekarang(): string
 const LABEL_PROGRES = ['belum_mulai' => 'Belum mulai', 'dikerjakan' => 'Sedang dikerjakan', 'selesai' => 'Selesai'];
 const PERSEN_PROGRES = ['belum_mulai' => 0, 'dikerjakan' => 60, 'selesai' => 100];
 const LABEL_PENDAFTARAN = ['menunggu' => 'Menunggu persetujuan', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'dikeluarkan' => 'Dikeluarkan'];
+// Pilihan warna mata kuliah (kolom mata_kuliah.warna). Kode warnanya ada di public/assets/css/tema.css.
+const WARNA_MATKUL = ['emas' => 'Emas', 'navy' => 'Navy', 'hijau' => 'Hijau', 'toska' => 'Toska', 'biru' => 'Biru', 'plum' => 'Plum', 'terakota' => 'Terakota', 'abu' => 'Abu'];
 
 function namaDepan(string $nama): string
 {

@@ -2,7 +2,7 @@
 // =====================================================================
 // public/register.php — LOGIKA registrasi mahasiswa (F-01; diagram 3)
 // Tampilan (HTML): app/tampilan/register.html (desain 02-register).
-// Berhasil → login otomatis → halaman "Pilih mata kuliah".
+// Berhasil → login otomatis → pilih angkatan dan kelas.
 // Admin tidak dapat mendaftar lewat halaman ini (dibuat dengan tools/buat-admin.php).
 // =====================================================================
 
@@ -47,8 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $query = db()->prepare("INSERT INTO pengguna (nama, email, password_hash, peran) VALUES (?, ?, ?, 'mahasiswa')");
             $query->execute([$nilai['nama'], $nilai['email'], password_hash($sandi, PASSWORD_DEFAULT)]);
             masukkanPengguna(['id' => (int) db()->lastInsertId(), 'peran' => 'mahasiswa']);
-            flash('sukses', 'Akun berhasil dibuat', 'Pilih mata kuliah yang kamu ikuti, lalu tunggu persetujuan admin.', true);
-            redirect303('mahasiswa/matkul.php');
+            flash('sukses', 'Akun berhasil dibuat', 'Pilih angkatan dan kelas terlebih dahulu, lalu ajukan mata kuliah yang kamu ikuti.', true);
+            redirect303('mahasiswa/pilih-kelompok.php');
         } catch (PDOException $e) {
             if ($e->getCode() !== '23000') {
                 throw $e;

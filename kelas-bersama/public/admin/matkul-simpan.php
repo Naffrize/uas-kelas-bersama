@@ -1,8 +1,8 @@
 <?php
 // =====================================================================
 // public/admin/matkul-simpan.php — buat / edit mata kuliah (F-11, F-12; diagram 5)
-// Kode unik (huruf besar/angka/strip, ≤20), nama 1–100, kapasitas 1–500,
-// dan saat edit kapasitas ≥ jumlah anggota disetujui.
+// Kode unik per angkatan/kelas (huruf besar/angka/strip, ≤20), nama 1–100,
+// kapasitas 1–500, warna dari daftar WARNA_MATKUL, dan saat edit kapasitas ≥ anggota disetujui.
 // =====================================================================
 
 // ===== BAGIAN 1: KEAMANAN & GUARD =====
@@ -22,8 +22,21 @@ $nilai = [
     'kode' => strtoupper(ambilPost('kode')),
     'deskripsi' => str_replace("\r\n", "\n", ambilPost('deskripsi')),
     'kapasitas' => ambilPost('kapasitas'),
+    'angkatan' => ambilPost('angkatan'),
+    'kelas' => ambilPost('kelas'),
+    'warna' => ambilPost('warna'),
 ];
 $galat = [];
+if (!array_key_exists($nilai['angkatan'], PILIHAN_ANGKATAN)) {
+    $galat['angkatan'] = 'Pilih angkatan yang tersedia.';
+}
+if (!array_key_exists($nilai['kelas'], PILIHAN_KELAS)) {
+    $galat['kelas'] = 'Pilih kelas yang tersedia.';
+}
+// Warna hanya boleh dari daftar pilihan (kosong = pakai warna lama / emas, lihat di bawah).
+if ($nilai['warna'] !== '' && !array_key_exists($nilai['warna'], WARNA_MATKUL)) {
+    $galat['warna'] = 'Pilih salah satu warna yang tersedia.';
+}
 if ($nilai['nama'] === '' || mb_strlen($nilai['nama']) > 100) {
     $galat['nama'] = 'Nama mata kuliah wajib diisi, maksimal 100 karakter.';
 }
@@ -44,11 +57,15 @@ try {
 
     // Mode edit: kunci baris mata kuliah agar tidak bersamaan dengan persetujuan anggota.
     if ($idMataKuliah > 0) {
-        $query = $pdo->prepare('SELECT id FROM mata_kuliah WHERE id = ? FOR UPDATE');
+        $query = $pdo->prepare('SELECT id, warna FROM mata_kuliah WHERE id = ? FOR UPDATE');
         $query->execute([$idMataKuliah]);
-        if (!$query->fetch()) {
+        $lama = $query->fetch();
+        if (!$lama) {
             $pdo->rollBack();
             tidakDitemukan('Mata kuliah tidak ditemukan.');
+        }
+        if ($nilai['warna'] === '') {
+            $nilai['warna'] = $lama['warna'];
         }
         $anggota = jumlahAnggotaDisetujui($idMataKuliah);
         if ($kapasitas !== false && $kapasitas < $anggota) {
@@ -56,12 +73,12 @@ try {
         }
     }
 
-    // Kode harus unik (selain mata kuliah ini sendiri).
+    // Kode harus unik di dalam angkatan dan kelas (selain mata kuliah ini sendiri).
     if (!isset($galat['kode'])) {
-        $query = $pdo->prepare('SELECT id FROM mata_kuliah WHERE kode = ? AND id <> ?');
-        $query->execute([$nilai['kode'], $idMataKuliah]);
+        $query = $pdo->prepare('SELECT id FROM mata_kuliah WHERE kode = ? AND angkatan = ? AND kelas = ? AND id <> ?');
+        $query->execute([$nilai['kode'], $nilai['angkatan'], $nilai['kelas'], $idMataKuliah]);
         if ($query->fetch()) {
-            $galat['kode'] = 'Kode MK sudah dipakai mata kuliah lain.';
+            $galat['kode'] = 'Kode MK sudah dipakai di angkatan dan kelas ini.';
         }
     }
 
@@ -74,12 +91,13 @@ try {
 
     // ===== BAGIAN 3: SIMPAN =====
     $deskripsi = trim($nilai['deskripsi']) === '' ? null : $nilai['deskripsi'];
+    $warna = $nilai['warna'] === '' ? 'emas' : $nilai['warna'];
     if ($idMataKuliah > 0) {
-        $query = $pdo->prepare('UPDATE mata_kuliah SET kode = ?, nama = ?, deskripsi = ?, kapasitas = ? WHERE id = ?');
-        $query->execute([$nilai['kode'], $nilai['nama'], $deskripsi, $kapasitas, $idMataKuliah]);
+        $query = $pdo->prepare('UPDATE mata_kuliah SET kode = ?, nama = ?, deskripsi = ?, kapasitas = ?, angkatan = ?, kelas = ?, warna = ? WHERE id = ?');
+        $query->execute([$nilai['kode'], $nilai['nama'], $deskripsi, $kapasitas, $nilai['angkatan'], $nilai['kelas'], $warna, $idMataKuliah]);
     } else {
-        $query = $pdo->prepare('INSERT INTO mata_kuliah (kode, nama, deskripsi, kapasitas, dibuat_oleh) VALUES (?, ?, ?, ?, ?)');
-        $query->execute([$nilai['kode'], $nilai['nama'], $deskripsi, $kapasitas, $pengguna['id']]);
+        $query = $pdo->prepare('INSERT INTO mata_kuliah (kode, nama, deskripsi, kapasitas, angkatan, kelas, warna, dibuat_oleh) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+        $query->execute([$nilai['kode'], $nilai['nama'], $deskripsi, $kapasitas, $nilai['angkatan'], $nilai['kelas'], $warna, $pengguna['id']]);
     }
     $pdo->commit();
 } catch (PDOException $e) {
@@ -90,7 +108,7 @@ try {
         throw $e;
     }
     // Kode didaftarkan bersamaan oleh admin lain (UNIQUE di database).
-    simpanFormLama($namaForm, $nilai, ['kode' => 'Kode MK sudah dipakai mata kuliah lain.']);
+    simpanFormLama($namaForm, $nilai, ['kode' => 'Kode MK sudah dipakai di angkatan dan kelas ini.']);
     redirect303('admin/matkul.php');
 }
 

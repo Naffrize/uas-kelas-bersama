@@ -43,6 +43,8 @@ CREATE TABLE pengguna (
     password_hash VARCHAR(255) NOT NULL,                       -- hasil password_hash(), bukan password asli
     peran         ENUM('admin', 'mahasiswa') NOT NULL DEFAULT 'mahasiswa',
     foto          VARCHAR(64)  NULL,                           -- nama acak di public/uploads/foto; NULL = avatar inisial
+    angkatan      CHAR(2)      NULL,                           -- pilihan mahasiswa: 23, 24, 25, atau 26
+    kelas         CHAR(1)      NULL,                           -- pilihan mahasiswa: A, B, C, atau D
     dibuat        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_pengguna_email (email)
@@ -54,17 +56,22 @@ CREATE TABLE pengguna (
 --    dibuat_oleh boleh NULL: mata kuliah contoh di seed.sql dibuat tanpa
 --    akun (ROADMAP Fase 0), dan bila akun pembuat terhapus datanya tetap ada.
 --    Kapasitas 1–500 divalidasi di PHP; CHECK di bawah adalah lapisan kedua.
+--    warna: dipilih admin; nilai warnanya diatur di public/assets/css/tema.css.
 -- ---------------------------------------------------------------------
 CREATE TABLE mata_kuliah (
     id          INT UNSIGNED      NOT NULL AUTO_INCREMENT,
-    kode        VARCHAR(20)       NOT NULL,                    -- huruf besar/angka/strip, unik (mis. IF-PWEB)
+    kode        VARCHAR(20)       NOT NULL,                    -- huruf besar/angka/strip, unik per angkatan-kelas (mis. IF-PWEB)
     nama        VARCHAR(100)      NOT NULL,
     deskripsi   TEXT              NULL,
     kapasitas   SMALLINT UNSIGNED NOT NULL DEFAULT 40,         -- batas anggota berstatus 'disetujui' (R-04)
+    angkatan    CHAR(2)           NULL,                        -- angkatan yang mengikuti mata kuliah ini
+    kelas       CHAR(1)           NULL,                        -- kelas yang mengikuti mata kuliah ini
+    warna       ENUM('emas','navy','hijau','toska','biru','plum','terakota','abu')
+                                  NOT NULL DEFAULT 'emas',     -- warna kartu & penanda mata kuliah
     dibuat_oleh INT UNSIGNED      NULL,                        -- admin pembuat; NULL = data contoh dari seed
     dibuat      DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_mata_kuliah_kode (kode),
+    UNIQUE KEY uq_mata_kuliah_kelas_kode (angkatan, kelas, kode),
     KEY idx_mata_kuliah_pembuat (dibuat_oleh),
     CONSTRAINT ck_mata_kuliah_kapasitas CHECK (kapasitas BETWEEN 1 AND 500),
     CONSTRAINT fk_mata_kuliah_pembuat FOREIGN KEY (dibuat_oleh)

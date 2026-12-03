@@ -2,7 +2,7 @@
 // =====================================================================
 // public/login.php — LOGIKA halaman masuk (F-02, F-03, F-07; diagram 3)
 // Tampilan (HTML): app/tampilan/login.html (desain 01-login).
-// Satu tombol "Masuk": sistem mengarahkan ke dashboard sesuai peran akun.
+// Mahasiswa yang belum memilih angkatan/kelas diarahkan ke langkah pilihan lebih dulu.
 // =====================================================================
 
 // ===== BAGIAN 1: SESSION, CSRF, DAN GUARD TAMU =====
@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sandi = is_string($_POST['sandi'] ?? null) ? $_POST['sandi'] : ''; // kata sandi tidak di-trim
     $ingat = ambilPost('ingat') === '1';
 
-    $query = db()->prepare('SELECT id, nama, peran, password_hash FROM pengguna WHERE email = ?');
+    $query = db()->prepare('SELECT id, nama, peran, password_hash, angkatan, kelas FROM pengguna WHERE email = ?');
     $query->execute([$email]);
     $akun = $query->fetch();
 

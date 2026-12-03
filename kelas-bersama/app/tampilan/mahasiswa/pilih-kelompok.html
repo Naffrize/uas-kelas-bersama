@@ -1,0 +1,35 @@
+{{! =====================================================================
+    app/tampilan/mahasiswa/pilih-kelompok.html — langkah awal angkatan → kelas.
+    Setelah langkah ini, mahasiswa masuk ke halaman pilih mata kuliah.
+    ===================================================================== }}
+<main id="konten" class="mx-auto max-w-[760px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
+    <p class="remah">Langkah awal</p>
+    <h1 class="judul-halaman mt-3">Pilih angkatan dan kelas</h1>
+    <p class="teks-sekunder mt-2">Tentukan angkatan dan kelasmu terlebih dahulu. Setelah itu, kamu akan diarahkan ke pilihan mata kuliah.</p>
+
+    <section class="kartu mt-8 space-y-6 p-6 sm:p-8" aria-label="Pilih angkatan dan kelas">
+        {{#perluPilihAngkatan}}
+            <form method="post" action="{{dasar}}mahasiswa/pilih-kelompok.php" class="space-y-4">
+                <input type="hidden" name="csrf" value="{{csrf}}">
+                <input type="hidden" name="aksi" value="pilih-angkatan">
+                <label for="pilih-angkatan" class="label">1. Pilih angkatan</label>
+                <select id="pilih-angkatan" name="angkatan" required class="masukan">
+                    {{#opsiAngkatan}}<option value="{{nilai}}" {{#terpilih}}selected{{/terpilih}}>{{label}}</option>{{/opsiAngkatan}}
+                </select>
+                <button type="submit" class="tombol tombol-emas w-full">Lanjut pilih kelas</button>
+            </form>
+        {{/perluPilihAngkatan}}
+        {{#perluPilihKelas}}
+            <form method="post" action="{{dasar}}mahasiswa/pilih-kelompok.php" class="space-y-4">
+                <input type="hidden" name="csrf" value="{{csrf}}">
+                <input type="hidden" name="aksi" value="pilih-kelas">
+                <input type="hidden" name="angkatan" value="{{angkatanTerpilih}}">
+                <label for="pilih-kelas" class="label">2. Pilih kelas — {{namaAngkatan}}</label>
+                <select id="pilih-kelas" name="kelas" required class="masukan">
+                    {{#opsiKelas}}<option value="{{nilai}}" {{#terpilih}}selected{{/terpilih}}>{{label}}</option>{{/opsiKelas}}
+                </select>
+                <button type="submit" class="tombol tombol-emas w-full">Lanjut ke pilih mata kuliah</button>
+            </form>
+        {{/perluPilihKelas}}
+    </section>
+</main>
