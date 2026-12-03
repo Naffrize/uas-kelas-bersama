@@ -25,12 +25,24 @@ if (!$tugas) {
 }
 
 $daftarHasil = array_map(function ($baris) use ($idTugas) {
+    $bisaPratinjau = in_array($baris['hasil_mime'], [
+        'application/pdf',
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+    ], true);
+
+    $parameterFile = 'jenis=hasil&tugas=' . $idTugas
+        . '&mhs=' . (int) $baris['pengguna_id'];
+
     return [
         'nama' => $baris['mahasiswa_nama'],
         'email' => $baris['mahasiswa_email'],
         'namaFile' => $baris['hasil_nama'],
         'tanggal' => formatTanggalIndo($baris['diunggah']),
-        'alamat' => url('unduh.php?jenis=hasil&tugas=' . $idTugas . '&mhs=' . (int) $baris['pengguna_id']),
+        'bisaPratinjau' => $bisaPratinjau,
+        'alamatPratinjau' => url('unduh.php?' . $parameterFile . '&mode=preview'),
+        'alamat' => url('unduh.php?' . $parameterFile),
     ];
 }, $hasil);
 

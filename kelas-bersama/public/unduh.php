@@ -90,12 +90,36 @@ if ($path === null) {
 }
 
 // ===== KIRIM FILE =====
-$mime = array_key_exists($data['mime'], MIME_DOKUMEN) ? $data['mime'] : 'application/octet-stream';
+$mime = array_key_exists($data['mime'], MIME_DOKUMEN)
+    ? $data['mime']
+    : 'application/octet-stream';
+
 $namaAscii = preg_replace('/[^A-Za-z0-9._ -]/', '_', $data['nama']) ?: 'file';
+
+// Pratinjau hanya diperbolehkan untuk PDF dan gambar.
+$modePratinjau = ambilGet('mode') === 'preview';
+
+$bisaPratinjau = in_array($mime, [
+    'application/pdf',
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+], true);
+
+// File yang tidak mendukung pratinjau tetap diunduh.
+$disposisi = $modePratinjau && $bisaPratinjau
+    ? 'inline'
+    : 'attachment';
 
 header('Content-Type: ' . $mime);
 header('Content-Length: ' . filesize($path));
-header('Content-Disposition: attachment; filename="' . $namaAscii . '"; filename*=UTF-8\'\'' . rawurlencode($data['nama']));
+header(
+    'Content-Disposition: ' . $disposisi .
+    '; filename="' . $namaAscii .
+    '"; filename*=UTF-8\'\'' . rawurlencode($data['nama'])
+);
+header('X-Content-Type-Options: nosniff');
 header('Cache-Control: private, no-store');
+
 readfile($path);
 exit;

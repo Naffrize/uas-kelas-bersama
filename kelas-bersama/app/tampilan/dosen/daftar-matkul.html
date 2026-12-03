@@ -1,0 +1,49 @@
+
+<main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
+    <p class="remah">Workspace / Dosen</p>
+
+    <div class="mt-3">
+        <h1 class="judul-halaman">Mata kuliah</h1>
+        <p class="teks-sekunder mt-2">
+            Daftar mata kuliah yang ditugaskan kepada Anda.
+        </p>
+    </div>
+
+    {{^adaMataKuliah}}
+        <div class="kartu mt-8 p-6 lg:p-8">
+            <h2 class="text-lg font-bold">Belum ada mata kuliah</h2>
+            <p class="teks-sekunder mt-2">
+                Admin belum menugaskan mata kuliah kepada akun Anda.
+            </p>
+        </div>
+    {{/adaMataKuliah}}
+
+    {{#adaMataKuliah}}
+        <div class="mt-8 grid gap-5 md:grid-cols-2">
+            {{#daftarMataKuliah}}
+                <article class="kartu flex flex-col p-6 transition hover:border-slate/40">
+                    <p class="label-kecil">Kode MK · {{kode}}</p>
+
+                    <h2 class="mt-3 text-xl font-bold">{{nama}}</h2>
+
+                    {{#deskripsi}}
+                        <p class="teks-sekunder mt-3 text-sm leading-6">
+                            {{deskripsi}}
+                        </p>
+                    {{/deskripsi}}
+
+                    <div class="mt-6 flex flex-wrap gap-5 text-sm text-slate">
+                        <span>{{jumlahMahasiswa}} mahasiswa</span>
+                        <span>{{jumlahTugas}} tugas</span>
+                    </div>
+
+                    <div class="mt-auto pt-6">
+                        <a href="{{alamat}}" class="tombol tombol-emas inline-flex w-full justify-center sm:w-auto">
+                            Lihat detail mata kuliah
+                        </a>
+                    </div>
+                </article>
+            {{/daftarMataKuliah}}
+        </div>
+    {{/adaMataKuliah}}
+</main>

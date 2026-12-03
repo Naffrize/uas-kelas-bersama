@@ -29,9 +29,21 @@
                             <p class="mt-3 break-all text-sm">{{namaFile}}</p>
                             <p class="mt-2 text-xs text-slate">Diunggah: {{tanggal}}</p>
                         </div>
-                        <a href="{{alamat}}" class="tombol tombol-emas w-full shrink-0 sm:w-auto">
-                            Unduh file
-                        </a>
+                        <div class="flex w-full shrink-0 flex-col gap-2 sm:w-auto">
+    {{#bisaPratinjau}}
+        <a href="{{alamatPratinjau}}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="tombol tombol-emas w-full sm:w-auto">
+            Lihat lampiran
+        </a>
+    {{/bisaPratinjau}}
+
+    <a href="{{alamat}}"
+       class="tombol tombol-putih w-full sm:w-auto">
+        Unduh file
+    </a>
+</div>
                     </li>
                 {{/daftarHasil}}
             </ul>

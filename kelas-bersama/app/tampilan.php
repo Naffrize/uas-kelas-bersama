@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // =====================================================================
 // app/tampilan.php â€” memisahkan LOGIKA dan TAMPILAN (HTML)
 //

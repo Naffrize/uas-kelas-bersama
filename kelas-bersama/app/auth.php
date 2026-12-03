@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // =====================================================================
 // app/auth.php â€” status login, guard peran, dan "Ingat saya" (aturan 2, 4, 5)
 //

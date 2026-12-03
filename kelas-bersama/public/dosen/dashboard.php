@@ -40,7 +40,7 @@ tampilkanHalaman('dosen/dashboard', [
             'nama' => $mk['nama'],
             'jumlahMahasiswa' => (int) $mk['jumlah_mahasiswa'],
             'jumlahTugas' => (int) $mk['jumlah_tugas'],
-            'alamat' => url('dosen/matkul.php?id=' . (int) $mk['id']),
+           'alamat' => url('dosen/detail-matkul.php?id=' . (int) $mk['id']),
         ];
     }, $daftarMk),
 ]);

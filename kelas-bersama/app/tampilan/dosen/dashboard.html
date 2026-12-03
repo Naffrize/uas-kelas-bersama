@@ -1,34 +1,82 @@
-<main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
-    <p class="remah">Workspace / Dosen</p>
-    <h1 class="judul-halaman mt-3">{{salam}}, {{namaDepan}}.</h1>
-    <p class="teks-sekunder mt-2">Pantau mata kuliah dan pengumpulan tugas mahasiswa.</p>
 
-    <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div class="kartu p-5 lg:p-6">
-            <p class="text-sm text-slate">Mata kuliah</p>
-            <p class="mt-3 text-4xl font-bold">{{kartu.mataKuliah}}</p>
-            <p class="mt-3 text-xs text-slate">Mata kuliah ditugaskan</p>
-        </div>
-        <div class="kartu p-5 lg:p-6">
-            <p class="text-sm text-slate">Total tugas</p>
-            <p class="mt-3 text-4xl font-bold">{{kartu.tugas}}</p>
-            <p class="mt-3 text-xs text-slate">Dari seluruh mata kuliah</p>
-        </div>
-        <div class="kartu p-5 lg:p-6">
-            <p class="text-sm text-slate">File pengumpulan</p>
-            <p class="mt-3 text-4xl font-bold">{{kartu.pengumpulan}}</p>
-            <p class="mt-3 text-xs text-slate">File mahasiswa terkumpul</p>
-        </div>
+<main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
+
+    <!-- Header -->
+    <div>
+        <p class="remah">Workspace / Dosen</p>
+        <h1 class="judul-halaman mt-3">{{salam}}, {{namaDepan}}.</h1>
+        <p class="teks-sekunder mt-2">
+            Pantau mata kuliah dan pengumpulan tugas mahasiswa.
+        </p>
     </div>
 
+    <!-- Statistik -->
+    <section class="mt-8" aria-label="Ringkasan aktivitas">
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-3">
+
+            <article class="kartu p-5 lg:p-6">
+                <p class="text-sm text-navy/80">Mata kuliah</p>
+                <p class="mt-3 text-[34px] font-bold leading-none tracking-tight lg:text-4xl">
+                    {{kartu.mataKuliah}}
+                </p>
+                <p class="mt-3 text-xs text-slate">Mata kuliah ditugaskan</p>
+            </article>
+
+            <article class="kartu p-5 lg:p-6">
+                <p class="text-sm text-navy/80">Total tugas</p>
+                <p class="mt-3 text-[34px] font-bold leading-none tracking-tight lg:text-4xl">
+                    {{kartu.tugas}}
+                </p>
+                <p class="mt-3 text-xs text-slate">Dari seluruh mata kuliah</p>
+            </article>
+
+            <article class="kartu col-span-2 p-5 lg:col-span-1 lg:p-6">
+                <p class="text-sm text-navy/80">File pengumpulan</p>
+                <p class="mt-3 text-[34px] font-bold leading-none tracking-tight lg:text-4xl">
+                    {{kartu.pengumpulan}}
+                </p>
+                <p class="mt-3 text-xs text-slate">File mahasiswa terkumpul</p>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- Banner informasi -->
+    <section class="mt-6 rounded-xl bg-navy p-6 text-white lg:p-7">
+        <p class="label-emas">Ruang kerja akademik</p>
+        <h2 class="mt-3 text-[22px] font-bold leading-8 lg:text-[28px] lg:leading-9">
+            Kelola tugas dan pantau perkembangan mahasiswa.
+        </h2>
+        <p class="mt-3 max-w-2xl text-[13px] leading-6 text-white/85">
+            Semua mata kuliah, tugas, dan pengumpulan mahasiswa dapat
+            dipantau melalui satu ruang kerja.
+        </p>
+    </section>
+
+    <!-- Daftar mata kuliah -->
     <section class="mt-8" aria-labelledby="judul-matkul">
-        <h2 id="judul-matkul" class="judul-bagian">Mata kuliah yang ditugaskan</h2>
-        <p class="teks-sekunder mt-2">Pilih mata kuliah untuk melihat tugas dan file pengumpulan mahasiswa.</p>
+
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 id="judul-matkul" class="judul-bagian">
+                    Mata kuliah yang ditugaskan
+                </h2>
+                <p class="mt-2 text-[13px] text-slate">
+                    Pilih mata kuliah untuk melihat tugas dan pengumpulan mahasiswa.
+                </p>
+            </div>
+
+            <a href="{{dasar}}dosen/matkul.php" class="tautan">
+                Lihat semua →
+            </a>
+        </div>
 
         {{^adaMataKuliah}}
             <div class="kartu mt-5 p-6">
-                <h3 class="font-bold">Belum ada mata kuliah</h3>
-                <p class="teks-sekunder mt-2">Admin belum menugaskan mata kuliah kepada akun Anda.</p>
+                <h3 class="font-bold text-navy">Belum ada mata kuliah</h3>
+                <p class="mt-2 text-sm text-slate">
+                    Admin belum menugaskan mata kuliah kepada akun Anda.
+                </p>
             </div>
         {{/adaMataKuliah}}
 
@@ -36,18 +84,41 @@
             <ul class="mt-5 grid gap-4 lg:grid-cols-2">
                 {{#daftarMataKuliah}}
                     <li>
-                        <a href="{{alamat}}" class="kartu block p-6 transition hover:border-slate/40 hover:bg-warm">
-                            <p class="label-kecil">Kode MK · {{kode}}</p>
-                            <h3 class="mt-3 text-xl font-bold">{{nama}}</h3>
-                            <div class="mt-5 flex flex-wrap gap-4 text-sm text-slate">
-                                <span>{{jumlahMahasiswa}} mahasiswa</span>
-                                <span>{{jumlahTugas}} tugas</span>
+                        <a href="{{alamat}}"
+                           class="group block rounded-xl border border-slate-200 bg-white p-5 transition hover:border-gold hover:bg-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy lg:p-6">
+
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="label-emas">KODE MATA KULIAH</span>
+                                <span class="rounded-full bg-gold-muda px-3 py-1.5 text-xs font-semibold text-navy">
+                                    {{kode}}
+                                </span>
                             </div>
-                            <span class="tautan mt-5 inline-flex">Lihat tugas dan pengumpulan</span>
+
+                            <h3 class="mt-4 text-xl font-bold text-navy">
+                                {{nama}}
+                            </h3>
+
+                            <div class="mt-5 flex flex-wrap gap-2">
+                                <span class="rounded-lg bg-warm px-3 py-2 text-xs font-medium text-navy">
+                                    {{jumlahMahasiswa}} mahasiswa
+                                </span>
+                                <span class="rounded-lg bg-warm px-3 py-2 text-xs font-medium text-navy">
+                                    {{jumlahTugas}} tugas
+                                </span>
+                            </div>
+
+                            <div class="mt-5 flex items-center justify-between border-t border-slate-200 pt-4">
+                                <span class="text-sm font-semibold text-navy">
+                                    Lihat detail mata kuliah
+                                </span>
+                                <span class="text-navy transition group-hover:translate-x-1" aria-hidden="true">→</span>
+                            </div>
+
                         </a>
                     </li>
                 {{/daftarMataKuliah}}
             </ul>
         {{/adaMataKuliah}}
+
     </section>
 </main>

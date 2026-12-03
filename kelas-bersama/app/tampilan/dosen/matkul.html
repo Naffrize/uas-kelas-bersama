@@ -1,5 +1,16 @@
 <main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
-    <p class="remah"><a href="{{dasar}}dosen/dashboard.php" class="tautan">Workspace / Dosen</a> / Mata kuliah</p>
+   <p class="remah">
+    <a href="{{dasar}}dosen/dashboard.php" class="tautan">Workspace</a>
+    /
+    <a href="{{dasar}}dosen/matkul.php" class="tautan">Mata kuliah</a>
+    /
+    {{mk.nama}}
+</p>
+
+<a href="{{dasar}}dosen/matkul.php" class="tautan mt-5 inline-flex items-center gap-2">
+    <span aria-hidden="true">←</span>
+    Kembali ke daftar mata kuliah
+</a>
 
     <section class="kartu mt-5 p-6 lg:p-8">
         <p class="label-kecil">Kode mata kuliah · {{mk.kode}}</p>
