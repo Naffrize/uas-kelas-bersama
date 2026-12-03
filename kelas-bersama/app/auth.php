@@ -5,8 +5,8 @@
 // Halaman terlindungi memanggil guard di baris awal:
 //     $pengguna = wajibLogin();      // admin & mahasiswa
 //     $pengguna = wajibAdmin();      // khusus admin
-//     $pengguna = wajibMahasiswa();  // khusus mahasiswa
-// Halaman tamu (login/registrasi) memanggil wajibTamu().
+//   $pengguna = wajibMahasiswa();  // khusus mahasiswa dengan angkatan/kelas terpilih
+// Halaman tamu (login/registrasi) memanggil wajibTamu(); mahasiswa baru memilih angkatan/kelas dahulu.
 // =====================================================================
 require_once __DIR__ . '/keamanan.php';
 require_once __DIR__ . '/komponen.php';
@@ -27,7 +27,7 @@ function penggunaSaatIni(bool $muatUlang = false): ?array
         $pengguna = null;
         $id = (int) ($_SESSION['pengguna_id'] ?? 0);
         if ($id > 0) {
-            $query = db()->prepare('SELECT id, nama, email, peran, foto FROM pengguna WHERE id = ?');
+            $query = db()->prepare('SELECT id, nama, email, peran, foto, angkatan, kelas FROM pengguna WHERE id = ?');
             $query->execute([$id]);
             $baris = $query->fetch();
             if ($baris) {
@@ -76,6 +76,20 @@ function dashboardUntuk(string $peran): string
     return $peran === 'admin' ? 'admin/dashboard.php' : 'mahasiswa/dashboard.php';
 }
 
+function mahasiswaPerluPilihKelompok(array $pengguna): bool
+{
+    return $pengguna['peran'] === 'mahasiswa'
+        && (!array_key_exists((string) ($pengguna['angkatan'] ?? ''), PILIHAN_ANGKATAN)
+            || !array_key_exists((string) ($pengguna['kelas'] ?? ''), PILIHAN_KELAS));
+}
+
+function halamanAwalPengguna(array $pengguna): string
+{
+    return mahasiswaPerluPilihKelompok($pengguna)
+        ? 'mahasiswa/pilih-kelompok.php'
+        : dashboardUntuk($pengguna['peran']);
+}
+
 // ===== BAGIAN 3: GUARD =====
 
 function wajibLogin(): array
@@ -100,11 +114,14 @@ function wajibAdmin(): array
     return $pengguna;
 }
 
-function wajibMahasiswa(): array
+function wajibMahasiswa(bool $harusPilihKelompok = true): array
 {
     $pengguna = wajibLogin();
     if ($pengguna['peran'] !== 'mahasiswa') {
         tampilkanGalat(403, 'Akses ditolak', 'Halaman ini khusus mahasiswa. Silakan kembali ke dashboard Anda.');
+    }
+    if ($harusPilihKelompok && mahasiswaPerluPilihKelompok($pengguna)) {
+        redirect303('mahasiswa/pilih-kelompok.php');
     }
     return $pengguna;
 }
@@ -114,7 +131,7 @@ function wajibTamu(): void
 {
     $pengguna = penggunaSaatIni() ?? masukDariCookieIngat();
     if ($pengguna !== null) {
-        redirect303(dashboardUntuk($pengguna['peran']));
+        redirect303(halamanAwalPengguna($pengguna));
     }
 }
 
@@ -122,6 +139,11 @@ function wajibTamu(): void
 // sesuai peran), selain itu dashboard. Mencegah open redirect.
 function alamatSetelahLogin(array $akun): string
 {
+    if (mahasiswaPerluPilihKelompok($akun)) {
+        unset($_SESSION['tujuan_login']);
+        return 'mahasiswa/pilih-kelompok.php';
+    }
+
     $tujuan = $_SESSION['tujuan_login'] ?? '';
     unset($_SESSION['tujuan_login']);
     $dasar = urlDasar();

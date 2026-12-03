@@ -10,15 +10,18 @@ require __DIR__ . '/../../app/keamanan.php';
 require __DIR__ . '/../../app/auth.php';
 $pengguna = wajibMahasiswa();
 
-// ===== BAGIAN 2: SEMUA MATA KULIAH + STATUS PENGAJUAN SAYA =====
+// ===== BAGIAN 2: KATALOG SESUAI ANGKATAN & KELAS AKUN =====
+$angkatanTerpilih = (string) ($pengguna['angkatan'] ?? '');
+$kelasTerpilih = (string) ($pengguna['kelas'] ?? '');
 $query = db()->prepare("SELECT mk.id, mk.kode, mk.nama, mk.deskripsi, mk.kapasitas, mk.warna,
         (SELECT COUNT(*) FROM pendaftaran pa WHERE pa.mata_kuliah_id = mk.id AND pa.status = 'disetujui') AS jumlah_anggota,
         (SELECT COUNT(*) FROM tugas t WHERE t.mata_kuliah_id = mk.id) AS jumlah_tugas,
         p.status AS status_saya, p.diajukan, p.diputuskan
     FROM mata_kuliah mk
     LEFT JOIN pendaftaran p ON p.mata_kuliah_id = mk.id AND p.pengguna_id = ?
+    WHERE mk.angkatan = ? AND mk.kelas = ?
     ORDER BY mk.nama");
-$query->execute([$pengguna['id']]);
+$query->execute([$pengguna['id'], $angkatanTerpilih, $kelasTerpilih]);
 $daftarMataKuliah = $query->fetchAll();
 
 // ===== BAGIAN 3: DATA TIAP KARTU (sisa kuota & keterangan status) =====
@@ -54,7 +57,11 @@ tampilkanHalaman('mahasiswa/matkul', [
     'judulHalaman' => 'Pilih mata kuliah',
     'menuAktif' => 'matkul',
     'pengguna' => $pengguna,
+    'angkatanTerpilih' => $angkatanTerpilih,
+    'kelasTerpilih' => $kelasTerpilih,
+    'namaAngkatan' => PILIHAN_ANGKATAN[$angkatanTerpilih],
     'adaMataKuliah' => (bool) $kartu,
     'daftarMataKuliah' => $kartu,
+    'tidakAdaMataKuliah' => !$kartu,
     'adaDisetujui' => in_array('disetujui', array_column($daftarMataKuliah, 'status_saya'), true),
 ]);

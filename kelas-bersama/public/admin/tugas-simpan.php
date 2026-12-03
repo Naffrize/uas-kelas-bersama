@@ -33,6 +33,9 @@ $nilai = [
     'persiapan' => str_replace("\r\n", "\n", ambilPost('persiapan')),
     'tanggal' => ambilPost('tanggal'),
     'waktu' => ambilPost('waktu'),
+    'angkatan' => ambilPost('angkatan'),
+    'kelas' => ambilPost('kelas'),
+    'ubah_kelompok' => ambilPost('ubah_kelompok') === '1' ? '1' : '0',
 ];
 $galat = [];
 
@@ -40,10 +43,15 @@ if ($nilai['judul'] === '' || mb_strlen($nilai['judul']) > 150) {
     $galat['judul'] = 'Judul tugas wajib diisi, maksimal 150 karakter.';
 }
 $idMataKuliah = ambilId($nilai['mata_kuliah_id']);
-$query = db()->prepare('SELECT id FROM mata_kuliah WHERE id = ?');
+$query = db()->prepare('SELECT id, angkatan, kelas FROM mata_kuliah WHERE id = ?');
 $query->execute([$idMataKuliah]);
-if (!$query->fetch()) {
-    $galat['mata_kuliah_id'] = 'Pilih mata kuliah yang tersedia.';
+$mataKuliah = $query->fetch();
+$kelompokValid = array_key_exists($nilai['angkatan'], PILIHAN_ANGKATAN)
+    && array_key_exists($nilai['kelas'], PILIHAN_KELAS);
+if (!$mataKuliah || !$kelompokValid
+    || $mataKuliah['angkatan'] !== $nilai['angkatan']
+    || $mataKuliah['kelas'] !== $nilai['kelas']) {
+    $galat['mata_kuliah_id'] = 'Pilih mata kuliah yang sesuai dengan angkatan dan kelas.';
 }
 if ($nilai['deskripsi'] === '' || mb_strlen($nilai['deskripsi']) > 5000) {
     $galat['deskripsi'] = 'Deskripsi wajib diisi, maksimal 5.000 karakter.';

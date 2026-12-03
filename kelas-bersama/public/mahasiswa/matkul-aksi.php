@@ -23,12 +23,20 @@ if ($aksi === 'ajukan') {
     try {
         // Kunci baris mata kuliah: pengajuan & persetujuan bersamaan diproses bergiliran,
         // sehingga jumlah anggota disetujui tidak melebihi kapasitas (R-04).
-        $query = $pdo->prepare('SELECT id, nama, kapasitas FROM mata_kuliah WHERE id = ? FOR UPDATE');
+        $query = $pdo->prepare('SELECT id, nama, kapasitas, angkatan, kelas FROM mata_kuliah WHERE id = ? FOR UPDATE');
         $query->execute([$idMataKuliah]);
         $mataKuliah = $query->fetch();
         if (!$mataKuliah) {
             $pdo->rollBack();
             tidakDitemukan('Mata kuliah tidak ditemukan.');
+        }
+        if (!array_key_exists((string) ($pengguna['angkatan'] ?? ''), PILIHAN_ANGKATAN)
+            || !array_key_exists((string) ($pengguna['kelas'] ?? ''), PILIHAN_KELAS)
+            || $mataKuliah['angkatan'] !== $pengguna['angkatan']
+            || $mataKuliah['kelas'] !== $pengguna['kelas']) {
+            $pdo->rollBack();
+            flash('galat', 'Mata kuliah tidak tersedia', 'Pilih mata kuliah yang sesuai dengan angkatan dan kelas akun Anda.');
+            redirect303('mahasiswa/matkul.php');
         }
 
         $query = $pdo->prepare('SELECT id, status FROM pendaftaran WHERE pengguna_id = ? AND mata_kuliah_id = ? FOR UPDATE');

@@ -41,7 +41,7 @@ kelas-bersama/
 │       ├── layout/     kerangka halaman: kepala, sidebar, topbar, flash, modal, paginasi
 │       └── komponen/   potongan kecil: avatar, lencana, panah select
 ├── config/             koneksi.example.php (salin menjadi koneksi.php)
-├── database/           schema.sql, seed.sql, demo.sql, migrasi-warna-matkul.sql
+├── database/           schema.sql, seed.sql, demo.sql, migrasi-warna-matkul.sql, migrasi-angkatan-kelas.sql
 ├── docs/               PRD, flowchart, roadmap, desain Figma, hasil uji, tangkapan layar
 ├── public/             satu-satunya folder yang dibuka browser
 │   ├── admin/, mahasiswa/   halaman per peran dan file aksinya
@@ -89,6 +89,11 @@ tampilkanHalaman('admin/matkul', [
     <p>Belum ada mata kuliah.</p>
 {{/daftarMataKuliah}}
 ```
+
+Mahasiswa yang belum menyimpan angkatan dan kelas diarahkan ke `mahasiswa/pilih-kelompok.php`.
+Alurnya terpisah: pilih angkatan, pilih kelas, lalu lanjut ke `mahasiswa/matkul.php`.
+Saat admin membuat tugas, angkatan dan kelas dipilih lebih dahulu; daftar mata kuliah kemudian
+dibatasi ke kelompok tersebut. Tugas menyimpan relasi melalui `mata_kuliah_id`.
 
 Sintaks yang bisa dipakai di file `.html` (gaya [Mustache](https://mustache.github.io)):
 
@@ -195,6 +200,11 @@ Setiap modul juga memegang file `.html`-nya di `app/tampilan/`.
 | "config/koneksi.php belum ada." | Salin `config/koneksi.example.php` menjadi `config/koneksi.php` |
 | Selalu "Email atau kata sandi salah" padahal akun demo diketik benar | Akun demo belum ada; impor `database/demo.sql`. Mengimpor ulang `schema.sql` menghapus semua akun |
 | Galat "Unknown column 'mk.warna'" | Database dari versi lama; impor `database/migrasi-warna-matkul.sql` |
+| Galat kolom angkatan/kelas | Database dari versi lama; impor `database/migrasi-angkatan-kelas.sql` satu kali |
+
+Setelah pembaruan, admin perlu mengedit mata kuliah lama untuk menetapkan angkatan dan kelas.
+Mata kuliah baru juga wajib dipetakan ke satu angkatan (2023–2026) dan kelas (A–D) agar tampil
+di pilihan mahasiswa. Kode mata kuliah boleh digunakan lagi pada angkatan/kelas yang berbeda.
 | Galat "data {{...}} tidak dikirim oleh file logika" | Nama data di `.html` salah ketik, atau belum dikirim lewat `tampilkanHalaman()` |
 | Halaman tampil tanpa gaya | CDN tidak terjangkau dan salinan lokal di `public/assets/js/vendor/` hilang; ambil ulang dari repo |
 | `'php' is not recognized` | Pakai `C:\xampp\php\php.exe` atau tambahkan `C:\xampp\php` ke PATH |

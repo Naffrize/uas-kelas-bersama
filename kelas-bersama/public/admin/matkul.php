@@ -12,7 +12,7 @@ require __DIR__ . '/../../app/auth.php';
 $pengguna = wajibAdmin();
 
 // ===== BAGIAN 2: DAFTAR MATA KULIAH + JUMLAH ANGGOTA/PENGAJUAN/TUGAS =====
-$daftarMataKuliah = db()->query("SELECT mk.id, mk.kode, mk.nama, mk.deskripsi, mk.kapasitas, mk.warna,
+$daftarMataKuliah = db()->query("SELECT mk.id, mk.kode, mk.nama, mk.deskripsi, mk.kapasitas, mk.angkatan, mk.kelas, mk.warna,
         (SELECT COUNT(*) FROM pendaftaran p WHERE p.mata_kuliah_id = mk.id AND p.status = 'disetujui') AS jumlah_anggota,
         (SELECT COUNT(*) FROM pendaftaran p WHERE p.mata_kuliah_id = mk.id AND p.status = 'menunggu') AS jumlah_menunggu,
         (SELECT COUNT(*) FROM tugas t WHERE t.mata_kuliah_id = mk.id) AS jumlah_tugas
@@ -27,6 +27,11 @@ foreach ($daftarMataKuliah as $baris) {
         'nama' => $baris['nama'],
         'deskripsi' => $baris['deskripsi'],
         'kapasitas' => (int) $baris['kapasitas'],
+        'angkatan' => $baris['angkatan'],
+        'kelas' => $baris['kelas'],
+        'pemetaan' => $baris['angkatan'] !== null && $baris['kelas'] !== null
+            ? 'Angkatan ' . $baris['angkatan'] . ' · Kelas ' . $baris['kelas']
+            : 'Pemetaan angkatan dan kelas belum diatur',
         'warna' => warnaMatkul($baris['warna']),
         'jumlahAnggota' => (int) $baris['jumlah_anggota'],
         'jumlahMenunggu' => (int) $baris['jumlah_menunggu'],
@@ -46,6 +51,8 @@ $siapkanForm = function (string $idModal, ?array $mataKuliah) use ($formLama): a
         'kode' => $mataKuliah['kode'] ?? '',
         'deskripsi' => $mataKuliah['deskripsi'] ?? '',
         'kapasitas' => (string) ($mataKuliah['kapasitas'] ?? 40),
+        'angkatan' => $mataKuliah['angkatan'] ?? '',
+        'kelas' => $mataKuliah['kelas'] ?? '',
         'warna' => $mataKuliah['warna'] ?? 'emas',
     ];
     return [
@@ -54,6 +61,8 @@ $siapkanForm = function (string $idModal, ?array $mataKuliah) use ($formLama): a
         'bukaSaatMuat' => $dariFormLama,
         'galat' => $dariFormLama ? $formLama['galat'] : [],
         'nilai' => $nilai,
+        'opsiAngkatan' => dataOpsi(['' => 'Pilih angkatan'] + PILIHAN_ANGKATAN, $nilai['angkatan']),
+        'opsiKelas' => dataOpsi(['' => 'Pilih kelas'] + PILIHAN_KELAS, $nilai['kelas']),
         // Pilihan warna kartu (radio bergambar bulatan warna).
         'pilihanWarna' => dataOpsi(WARNA_MATKUL, warnaMatkul($nilai['warna'] ?? 'emas')),
     ];
