@@ -1,66 +1,63 @@
 <?php
-require __DIR__ . '/../../app/keamanan.php';
+// =====================================================================
+// public/admin/dosen-simpan.php — buat akun dosen baru (khusus admin)
+// Validasi sama dengan registrasi mahasiswa (F-01): nama ≤100, email valid & unik ≤120,
+// kata sandi 8–72 karakter + konfirmasi. Peran selalu 'dosen'.
+// Gagal → isian (tanpa kata sandi) & pesan galat tampil lagi di admin/dosen.php.
+// =====================================================================
+
+// ===== BAGIAN 1: KEAMANAN & GUARD =====
+require __DIR__ . '/../../app/keamanan.php'; // POST tanpa token CSRF → 400
 require __DIR__ . '/../../app/auth.php';
-require_once __DIR__ . '/../../app/helper.php';
-
 wajibAdmin();
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    exit('Metode tidak diizinkan.');
+    redirect303('admin/dosen.php');
 }
 
-$nama = ambilPost('nama');
-$email = mb_strtolower(ambilPost('email'));
-$sandi = is_string($_POST['sandi'] ?? null) ? $_POST['sandi'] : '';
+// ===== BAGIAN 2: BACA & VALIDASI ISIAN =====
+$nilai = [
+    'nama' => ambilPost('nama'),
+    'email' => mb_strtolower(ambilPost('email')),
+];
+$sandi = is_string($_POST['sandi'] ?? null) ? $_POST['sandi'] : '';           // kata sandi tidak di-trim
 $konfirmasi = is_string($_POST['konfirmasi'] ?? null) ? $_POST['konfirmasi'] : '';
 
-if ($nama === '' || mb_strlen($nama) > 100) {
-    flash('galat', 'Pembuatan akun gagal', 'Nama wajib diisi dan maksimal 100 karakter.');
-    header('Location: ' . url('admin/dosen.php'));
-    exit;
+$galat = [];
+if ($nilai['nama'] === '' || mb_strlen($nilai['nama']) > 100) {
+    $galat['nama'] = 'Nama wajib diisi, maksimal 100 karakter.';
 }
-
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 120) {
-    flash('galat', 'Pembuatan akun gagal', 'Email tidak valid atau terlalu panjang.');
-    header('Location: ' . url('admin/dosen.php'));
-    exit;
+if (!filter_var($nilai['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($nilai['email']) > 120) {
+    $galat['email'] = 'Masukkan email yang valid, maksimal 120 karakter.';
 }
-
 if (mb_strlen($sandi) < 8 || strlen($sandi) > 72) {
-    flash('galat', 'Pembuatan akun gagal', 'Kata sandi harus 8 sampai 72 karakter.');
-    header('Location: ' . url('admin/dosen.php'));
-    exit;
+    $galat['sandi'] = 'Kata sandi harus 8–72 karakter.';
+} elseif (!hash_equals($sandi, $konfirmasi)) {
+    $galat['konfirmasi'] = 'Konfirmasi kata sandi tidak sama.';
 }
-
-if (!hash_equals($sandi, $konfirmasi)) {
-    flash('galat', 'Pembuatan akun gagal', 'Konfirmasi kata sandi tidak sama.');
-    header('Location: ' . url('admin/dosen.php'));
-    exit;
-}
-
-$cek = db()->prepare('SELECT id FROM pengguna WHERE email = ?');
-$cek->execute([$email]);
-
-if ($cek->fetch()) {
-    flash('galat', 'Pembuatan akun gagal', 'Email sudah digunakan oleh akun lain.');
-    header('Location: ' . url('admin/dosen.php'));
-    exit;
-}
-
-try {
-    $query = db()->prepare("INSERT INTO pengguna (nama, email, password_hash, peran)
-        VALUES (?, ?, ?, 'dosen')");
-    $query->execute([$nama, $email, password_hash($sandi, PASSWORD_DEFAULT)]);
-
-    flash('sukses', 'Akun dosen berhasil dibuat', 'Akun dosen sudah tersimpan dan dapat ditugaskan ke mata kuliah.');
-} catch (PDOException $e) {
-    if ($e->getCode() === '23000') {
-        flash('galat', 'Pembuatan akun gagal', 'Email sudah digunakan oleh akun lain.');
-    } else {
-        throw $e;
+if (!isset($galat['email'])) {
+    $query = db()->prepare('SELECT id FROM pengguna WHERE email = ?');
+    $query->execute([$nilai['email']]);
+    if ($query->fetch()) {
+        $galat['email'] = 'Email sudah digunakan oleh akun lain.';
     }
 }
+if ($galat) {
+    simpanFormLama('dosen', $nilai, $galat);
+    redirect303('admin/dosen.php');
+}
 
-header('Location: ' . url('admin/dosen.php'));
-exit;
+// ===== BAGIAN 3: SIMPAN AKUN (peran selalu dosen) =====
+try {
+    $query = db()->prepare("INSERT INTO pengguna (nama, email, password_hash, peran) VALUES (?, ?, ?, 'dosen')");
+    $query->execute([$nilai['nama'], $nilai['email'], password_hash($sandi, PASSWORD_DEFAULT)]);
+} catch (PDOException $e) {
+    if ($e->getCode() !== '23000') {
+        throw $e;
+    }
+    // Email didaftarkan bersamaan oleh proses lain (UNIQUE di database).
+    simpanFormLama('dosen', $nilai, ['email' => 'Email sudah digunakan oleh akun lain.']);
+    redirect303('admin/dosen.php');
+}
+
+flash('sukses', 'Akun dosen dibuat', $nilai['nama'] . ' dapat masuk dan ditugaskan ke mata kuliah di halaman Mata kuliah.');
+redirect303('admin/dosen.php');

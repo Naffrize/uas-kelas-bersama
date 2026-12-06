@@ -48,9 +48,11 @@ mencentang progresnya, dan mengunggah hasil kerja.
 
 | Peran | Cara mendapat akun | Hak akses |
 |---|---|---|
-| **Admin** (pengelola/"sipen") | Dibuat lewat `tools/buat-admin.php` atau seed; tidak bisa daftar sendiri | CRUD mata kuliah, CRUD tugas, setujui/tolak pendaftaran, keluarkan anggota, lihat & unduh semua hasil kerja |
-| **Mahasiswa** | Registrasi mandiri | Ajukan gabung mata kuliah, lihat tugas dari mata kuliah *disetujui*, ubah progres pribadi, unggah/ganti/hapus hasil kerja milik sendiri |
-| **Tamu** | — | Hanya halaman login & registrasi |
+| **Admin** | Dibuat lewat `tools/buat-admin.php` atau seed; tidak bisa daftar sendiri | CRUD mata kuliah (per angkatan + kelas), CRUD tugas, setujui/tolak pendaftaran, keluarkan anggota, buat akun dosen, tunjuk/cabut sipen, lihat & unduh semua hasil kerja |
+| **Sipen** (mahasiswa pengurus kelas) | Akun mahasiswa yang ditunjuk admin | Semua hak mahasiswa + CRUD tugas dan setujui/tolak/keluarkan anggota, **hanya** untuk mata kuliah angkatan + kelasnya. Tidak melihat progres/file teman (hanya ringkasan); pengajuannya sendiri diputuskan admin |
+| **Dosen** | Dibuat admin | Hanya memantau mata kuliah yang ditugaskan admin: daftar tugas dan file pengumpulan anggota yang disetujui |
+| **Mahasiswa** | Registrasi mandiri, lalu memilih angkatan & kelas | Ajukan gabung mata kuliah kelasnya, lihat tugas dari mata kuliah *disetujui*, ubah progres pribadi, unggah/ganti/hapus hasil kerja milik sendiri |
+| **Tamu** | — | Beranda (landing page), login, dan registrasi |
 
 ## 5. User stories
 
@@ -354,3 +356,16 @@ Pastikan `upload_max_filesize` dan `post_max_size` di `php.ini` XAMPP ≥ 8M.
 10. GitHub Docs — *Creating diagrams* (Mermaid), https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams
 11. Anthropic — *Claude Code: How Claude remembers your project* (CLAUDE.md), https://code.claude.com/docs/en/memory
 12. Jobsheet Praktikum Pemrograman Web P09 (Login & Session) dan P10 (Upload Foto), UMKT 2026.
+
+---
+
+## Lampiran — Revisi Desember 2026 (masukan dosen)
+
+| No. | Masukan | Penerapan |
+|---|---|---|
+| 1 | Halaman & role khusus dosen | Peran `dosen` + tabel `dosen_mata_kuliah`; admin membuat akun dosen dan menugaskannya ke mata kuliah; dosen memantau tugas & file pengumpulan (`public/dosen/`) |
+| 2 | Kartu tugas jangan berwarna di satu sisi | Seluruh kartu tugas (daftar, dashboard, detail) memakai warna mata kuliah: latar + garis tepi penuh |
+| 3 | Halaman login jangan dua sisi | Login & registrasi menjadi satu kartu di tengah |
+| 4 | Sisi kiri login dijadikan landing page | `public/index.php` menampilkan beranda: penjelasan website, alasan dibuat, peran, cara mulai; tombol Masuk menuju halaman login |
+| 5 | Skala satu angkatan | Mahasiswa memilih angkatan (23–26) & kelas (A–D); mata kuliah dipetakan ke satu angkatan + kelas; kode MK unik per kelas |
+| 6 | Role sipen tersendiri | Peran `sipen` = mahasiswa pengurus kelas yang ditunjuk admin; halaman `public/sipen/` untuk tugas & anggota kelasnya |

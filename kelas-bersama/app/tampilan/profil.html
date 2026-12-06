@@ -1,11 +1,11 @@
 {{! =====================================================================
-    app/tampilan/profil.html — profil admin & mahasiswa (desain 17 & 28; modal m03/m04/m05, m11)
-    Logika: public/profil.php. Data: pengguna, adalahAdminProfil, infoMataKuliah, nilaiNama,
-    galatProfil, galatSandi, fotoSaatIni, inisialPengguna.
+    app/tampilan/profil.html — profil semua peran (desain 17 & 28; modal m03/m04/m05, m11)
+    Logika: public/profil.php. Data: pengguna, judulHalaman, labelPeran, labelInfoMk, infoMataKuliah,
+    kelompok, nilaiNama, galatProfil, galatSandi, fotoSaatIni, inisialPengguna.
     ===================================================================== }}
 <main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
     <a href="{{alamatDashboard}}" class="tombol tombol-putih w-full lg:w-auto lg:px-8"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg> Kembali ke dashboard</a>
-    <h1 class="judul-halaman mt-6">{{#adalahAdminProfil}}Profil admin{{/adalahAdminProfil}}{{^adalahAdminProfil}}Profil mahasiswa{{/adalahAdminProfil}}</h1>
+    <h1 class="judul-halaman mt-6">{{judulHalaman}}</h1>
     <p class="teks-sekunder mt-3">Kelola identitas dan informasi akun Anda.</p>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[356px_minmax(0,1fr)]">
@@ -57,11 +57,17 @@
                     </div>
                     <div>
                         <label for="peran" class="label">Peran akun</label>
-                        <input id="peran" type="text" class="masukan masukan-baca" value="{{#adalahAdminProfil}}Admin{{/adalahAdminProfil}}{{^adalahAdminProfil}}Mahasiswa{{/adalahAdminProfil}}" readonly aria-describedby="bantuan-peran">
+                        <input id="peran" type="text" class="masukan masukan-baca" value="{{labelPeran}}" readonly aria-describedby="bantuan-peran">
                         <p id="bantuan-peran" class="bantuan">Peran ditentukan oleh pengelola dan tidak dapat diubah sendiri.</p>
                     </div>
+                    {{#kelompok}}
+                        <div>
+                            <label for="kelompok" class="label">Angkatan & kelas</label>
+                            <input id="kelompok" type="text" class="masukan masukan-baca" value="{{kelompok}}" readonly>
+                        </div>
+                    {{/kelompok}}
                     <div>
-                        <label for="info-mk" class="label">{{#adalahAdminProfil}}Mata kuliah{{/adalahAdminProfil}}{{^adalahAdminProfil}}Mata kuliah diikuti{{/adalahAdminProfil}}</label>
+                        <label for="info-mk" class="label">{{labelInfoMk}}</label>
                         <input id="info-mk" type="text" class="masukan masukan-baca" value="{{infoMataKuliah}}" readonly>
                     </div>
                     <div class="flex flex-col gap-4 pt-1 sm:w-52">

@@ -1,0 +1,9 @@
+<?php
+// =====================================================================
+// public/sipen/tugas.php — daftar tugas kelas (khusus SIPEN)
+// Sipen = mahasiswa pengurus kelas yang ditunjuk admin. Halaman ini memakai logika
+// yang SAMA dengan public/admin/tugas.php agar kode tidak disalin dua kali:
+//   - wajibPengelola() hanya menerima peran sipen bila dibuka lewat folder sipen/,
+//   - cakupanKelola() membatasi semua data ke angkatan + kelas sipen.
+// =====================================================================
+require __DIR__ . '/../admin/tugas.php';

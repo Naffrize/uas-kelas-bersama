@@ -37,14 +37,14 @@ kelas-bersama/
 │   ├── templat.php     mesin templat yang mengisi {{ }} di file .html
 │   ├── tampilan.php    tampilkanHalaman(): merakit halaman dari file .html
 │   └── tampilan/       HTML setiap halaman, tanpa kode PHP
-│       ├── admin/, mahasiswa/, login.html, register.html, profil.html, ...
+│       ├── admin/, dosen/, mahasiswa/, beranda.html, login.html, register.html, profil.html, ...
 │       ├── layout/     kerangka halaman: kepala, sidebar, topbar, flash, modal, paginasi
 │       └── komponen/   potongan kecil: avatar, lencana, panah select
 ├── config/             koneksi.example.php (salin menjadi koneksi.php)
-├── database/           schema.sql, seed.sql, demo.sql, migrasi-warna-matkul.sql, migrasi-angkatan-kelas.sql
+├── database/           schema.sql, seed.sql, demo.sql, migrasi-terbaru.sql (untuk database lama)
 ├── docs/               PRD, flowchart, roadmap, desain Figma, hasil uji, tangkapan layar
 ├── public/             satu-satunya folder yang dibuka browser
-│   ├── admin/, mahasiswa/   halaman per peran dan file aksinya
+│   ├── admin/, dosen/, mahasiswa/, sipen/   halaman per peran dan file aksinya
 │   ├── assets/         css/tema.css, js/app.js, js/tailwind-cadangan.js, js/vendor/, img/
 │   └── uploads/foto/   foto profil (.htaccess menolak eksekusi skrip)
 ├── storage/            uploads/lampiran, uploads/hasil (privat, 403)
@@ -94,6 +94,29 @@ Mahasiswa yang belum menyimpan angkatan dan kelas diarahkan ke `mahasiswa/pilih-
 Alurnya terpisah: pilih angkatan, pilih kelas, lalu lanjut ke `mahasiswa/matkul.php`.
 Saat admin membuat tugas, angkatan dan kelas dipilih lebih dahulu; daftar mata kuliah kemudian
 dibatasi ke kelompok tersebut. Tugas menyimpan relasi melalui `mata_kuliah_id`.
+
+### Peran dan halamannya
+
+| Peran | Guard | Folder halaman | Catatan |
+|---|---|---|---|
+| Admin | `wajibAdmin()` / `wajibPengelola()` | `public/admin/` | Semua mata kuliah; membuat akun dosen dan menunjuk sipen |
+| Sipen | `wajibMahasiswa()` / `wajibPengelola()` | `public/mahasiswa/` + `public/sipen/` | Mahasiswa pengurus kelas; kelola tugas & anggota kelasnya |
+| Dosen | `wajibDosen()` | `public/dosen/` | Hanya memantau mata kuliah di tabel `dosen_mata_kuliah` |
+| Mahasiswa | `wajibMahasiswa()` | `public/mahasiswa/` | Wajib memilih angkatan & kelas dulu |
+
+File di `public/sipen/` hanya berisi `require` ke file yang sama di `public/admin/` (tugas, form,
+simpan, hapus, detail, anggota, anggota-aksi), supaya logika tidak disalin dua kali. Bedanya diatur
+oleh dua fungsi:
+
+- `wajibPengelola()` (`app/auth.php`): admin hanya boleh lewat folder `admin/`, sipen hanya lewat
+  folder `sipen/`. `folderKelola($pengguna)` memberi awalan alamat yang benar untuk redirect.
+- `cakupanKelola($pengguna)` (`app/kueri.php`): potongan `WHERE` + parameternya. Admin `1 = 1`,
+  sipen `mk.angkatan = ? AND mk.kelas = ?`. Setiap query tugas/pendaftaran di halaman kelola wajib
+  memakainya agar sipen tidak bisa membuka data kelas lain lewat ID (404).
+
+Di file `.html` halaman kelola, alamat ditulis `{{kelola}}tugas.php` (bukan `{{dasar}}admin/...`),
+dan bagian khusus admin dibungkus `{{#adalahAdmin}}...{{/adalahAdmin}}`. Detail tugas versi sipen
+hanya menampilkan ringkasan pengumpulan, tanpa nama atau file teman, karena progres bersifat pribadi.
 
 Sintaks yang bisa dipakai di file `.html` (gaya [Mustache](https://mustache.github.io)):
 
@@ -161,8 +184,8 @@ Untuk menambah warna baru: tambahkan di `ENUM` kolom `warna` (`schema.sql`), di 
 | Prepared statement | Semua query lewat `prepare()`/`execute()` atau `jalankan()`; filter dinamis hanya menggabung potongan SQL tetap (`app/kueri.php`) |
 | Password | `password_hash()`/`password_verify()`; `session_regenerate_id(true)` di `masukkanPengguna()` |
 | CSRF | `app/keamanan.php` memeriksa setiap POST (gagal → 400) |
-| Guard | `wajibLogin()`, `wajibAdmin()`, `wajibMahasiswa()` di awal setiap halaman |
-| IDOR | `tugasUntukMahasiswa()` selalu JOIN pendaftaran berstatus `disetujui`; ID mahasiswa diambil dari session |
+| Guard | `wajibLogin()`, `wajibAdmin()`, `wajibMahasiswa()`, `wajibDosen()`, `wajibPengelola()` di awal setiap halaman |
+| IDOR | `tugasUntukMahasiswa()` selalu JOIN pendaftaran berstatus `disetujui`; `tugasUntukPengelola()` dan semua query halaman kelola memakai `cakupanKelola()`; query dosen selalu JOIN `dosen_mata_kuliah`; ID pengguna diambil dari session |
 | Escaping | `{{data}}` di file `.html` selalu lewat `htmlspecialchars`; `{{{ }}}` hanya mencetak objek `HtmlAman` |
 | Logout | Hanya lewat POST dengan token CSRF |
 | Upload | Cek kode error, ukuran ≤ 5 MB, MIME dari `finfo`, nama file acak; file lama dihapus setelah database berhasil diubah |
@@ -184,8 +207,9 @@ Pembagian modul (PRD bagian 12):
 | Modul | File utama |
 |---|---|
 | Autentikasi dan profil | `app/keamanan.php`, `app/auth.php`, `login.php`, `register.php`, `logout.php`, `profil*.php` |
-| Mata kuliah dan persetujuan | `admin/matkul*.php`, `admin/anggota*.php`, `mahasiswa/matkul*.php` |
-| Tugas (admin) | `admin/tugas*.php`, `app/upload.php`, `unduh.php` |
+| Mata kuliah dan persetujuan | `admin/matkul*.php`, `admin/anggota*.php`, `mahasiswa/matkul*.php`, `mahasiswa/pilih-kelompok.php` |
+| Tugas (admin & sipen) | `admin/tugas*.php`, `sipen/*.php`, `app/upload.php`, `unduh.php` |
+| Dosen & sipen | `admin/dosen*.php`, `admin/sipen*.php`, `dosen/*.php` |
 | To-do dan unggah hasil | `mahasiswa/tugas*.php`, `progres-simpan.php`, `hasil-*.php`, dashboard |
 | Tampilan dan pengujian | `app/templat.php`, `app/tampilan.php`, `app/tampilan/`, `assets/css/tema.css`, `docs/HASIL-UJI.md` |
 
@@ -199,13 +223,12 @@ Setiap modul juga memegang file `.html`-nya di `app/tampilan/`.
 | "Koneksi database gagal. Database belum ada." | Impor `database/schema.sql` |
 | "config/koneksi.php belum ada." | Salin `config/koneksi.example.php` menjadi `config/koneksi.php` |
 | Selalu "Email atau kata sandi salah" padahal akun demo diketik benar | Akun demo belum ada; impor `database/demo.sql`. Mengimpor ulang `schema.sql` menghapus semua akun |
-| Galat "Unknown column 'mk.warna'" | Database dari versi lama; impor `database/migrasi-warna-matkul.sql` |
-| Galat kolom angkatan/kelas | Database dari versi lama; impor `database/migrasi-angkatan-kelas.sql` satu kali |
-
-Setelah pembaruan, admin perlu mengedit mata kuliah lama untuk menetapkan angkatan dan kelas.
-Mata kuliah baru juga wajib dipetakan ke satu angkatan (2023–2026) dan kelas (A–D) agar tampil
-di pilihan mahasiswa. Kode mata kuliah boleh digunakan lagi pada angkatan/kelas yang berbeda.
+| Galat "Unknown column" (warna, angkatan, kelas) atau tabel `dosen_mata_kuliah` tidak ada | Database dari versi lama; impor `database/migrasi-terbaru.sql` (aman diulang) |
 | Galat "data {{...}} tidak dikirim oleh file logika" | Nama data di `.html` salah ketik, atau belum dikirim lewat `tampilkanHalaman()` |
 | Halaman tampil tanpa gaya | CDN tidak terjangkau dan salinan lokal di `public/assets/js/vendor/` hilang; ambil ulang dari repo |
 | `'php' is not recognized` | Pakai `C:\xampp\php\php.exe` atau tambahkan `C:\xampp\php` ke PATH |
 | Unggahan gagal / "Kiriman terlalu besar" | Naikkan `upload_max_filesize` dan `post_max_size` di `php.ini` minimal `8M`, lalu restart Apache |
+
+Setelah pembaruan, admin perlu mengedit mata kuliah lama untuk menetapkan angkatan dan kelas.
+Mata kuliah baru juga wajib dipetakan ke satu angkatan (23–26) dan kelas (A–D) agar tampil
+di pilihan mahasiswa. Kode mata kuliah boleh digunakan lagi pada angkatan/kelas yang berbeda.

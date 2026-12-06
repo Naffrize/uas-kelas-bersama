@@ -2,28 +2,31 @@
 // =====================================================================
 // public/admin/tugas-simpan.php — simpan tugas baru / perubahan tugas (F-30, F-31)
 // Diagram 6: validasi → (unggah lampiran) → INSERT/UPDATE → hapus lampiran lama → detail.
+// Dipakai admin dan sipen (sipen/tugas-simpan.php). Sipen hanya boleh memakai mata kuliah
+// angkatan + kelasnya: nilai angkatan/kelas dari form diabaikan dan diganti data akunnya.
 // =====================================================================
 
 // ===== BAGIAN 1: KEAMANAN & GUARD =====
 require __DIR__ . '/../../app/keamanan.php'; // POST tanpa token CSRF → 400
 require __DIR__ . '/../../app/auth.php';
 require __DIR__ . '/../../app/upload.php';
-$pengguna = wajibAdmin();
+$pengguna = wajibPengelola();
+$folder = folderKelola($pengguna); // "admin/" atau "sipen/"
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect303('admin/tugas.php');
+    redirect303($folder . 'tugas.php');
 }
 
-// ===== BAGIAN 2: DATA LAMA (mode edit) =====
+// ===== BAGIAN 2: DATA LAMA (mode edit; di luar cakupan sipen → 404) =====
 $idTugas = ambilId(ambilPost('id'));
 $lama = null;
 if ($idTugas > 0) {
-    $lama = tugasUntukAdmin($idTugas);
+    $lama = tugasUntukPengelola($idTugas, $pengguna);
     if ($lama === null) {
         tidakDitemukan('Tugas yang ingin disimpan tidak ditemukan.');
     }
 }
 $namaForm = $lama ? 'tugas-' . $idTugas : 'tugas-baru';
-$alamatForm = 'admin/tugas-form.php' . ($lama ? '?id=' . $idTugas : '');
+$alamatForm = $folder . 'tugas-form.php' . ($lama ? '?id=' . $idTugas : '');
 
 // ===== BAGIAN 3: BACA & VALIDASI ISIAN (server wajib, atribut HTML hanya pelengkap) =====
 $nilai = [
@@ -37,6 +40,11 @@ $nilai = [
     'kelas' => ambilPost('kelas'),
     'ubah_kelompok' => ambilPost('ubah_kelompok') === '1' ? '1' : '0',
 ];
+if ($pengguna['peran'] === 'sipen') {
+    $nilai['angkatan'] = (string) $pengguna['angkatan'];
+    $nilai['kelas'] = (string) $pengguna['kelas'];
+    $nilai['ubah_kelompok'] = '0';
+}
 $galat = [];
 
 if ($nilai['judul'] === '' || mb_strlen($nilai['judul']) > 150) {
@@ -121,4 +129,4 @@ if ($lama && $lama['lampiran_file'] && ($file || $hapusLampiran)) {
 }
 
 flash('sukses', 'Tugas disimpan', '"' . $nilai['judul'] . '" sudah tersedia untuk anggota mata kuliah.', true);
-redirect303('admin/tugas-detail.php?id=' . $idTugas);
+redirect303($folder . 'tugas-detail.php?id=' . $idTugas);

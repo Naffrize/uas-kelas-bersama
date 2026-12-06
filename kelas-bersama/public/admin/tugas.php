@@ -1,6 +1,8 @@
 <?php
 // =====================================================================
-// public/admin/tugas.php — LOGIKA daftar tugas admin (F-33, F-34, F-36)
+// public/admin/tugas.php — LOGIKA daftar tugas pengelola (F-33, F-34, F-36)
+// Dipakai admin (admin/tugas.php, semua mata kuliah) dan sipen (sipen/tugas.php,
+// hanya mata kuliah angkatan + kelasnya; lihat cakupanKelola() di app/kueri.php).
 // Tampilan (HTML): app/tampilan/admin/tugas.html (desain 29: struktur tabel,
 // kolom "Dibuat oleh" → "Pengumpulan x/y", aksi Detail · Edit · Hapus).
 // =====================================================================
@@ -8,21 +10,22 @@
 // ===== BAGIAN 1: KEAMANAN & GUARD =====
 require __DIR__ . '/../../app/keamanan.php';
 require __DIR__ . '/../../app/auth.php';
-$pengguna = wajibAdmin();
+$pengguna = wajibPengelola();
+$folder = folderKelola($pengguna); // "admin/" atau "sipen/"
 
-// ===== BAGIAN 2: FILTER & DATA =====
+// ===== BAGIAN 2: FILTER & DATA (dibatasi cakupan pengelola) =====
 $filter = bacaFilterTugas(false);
-$hasil = daftarTugasAdmin($filter, $filter['hal'], 10);
-$daftarMk = semuaMataKuliah();
+$hasil = daftarTugasAdmin($filter, $filter['hal'], 10, $pengguna);
+$daftarMk = mataKuliahKelola($pengguna);
 $opsiMk = ['' => 'Semua mata kuliah'];
 foreach ($daftarMk as $baris) {
-    $opsiMk[$baris['id']] = $baris['nama'];
+    $opsiMk[$baris['id']] = labelMataKuliah($baris);
 }
 
 // ===== BAGIAN 3: TAMPILKAN HTML =====
 tampilkanHalaman('admin/tugas', [
     'judulHalaman' => 'Daftar tugas',
-    'menuAktif' => 'tugas',
+    'menuAktif' => $folder === 'sipen/' ? 'kelola-tugas' : 'tugas',
     'pengguna' => $pengguna,
     'filter' => $filter,
     'opsiMk' => dataOpsi($opsiMk, $filter['mk'] ?: ''),
@@ -32,5 +35,5 @@ tampilkanHalaman('admin/tugas', [
     'adaMataKuliah' => (bool) $daftarMk,
     'adaDaftar' => (bool) $hasil['baris'],
     'daftar' => array_map('dataBarisTugasAdmin', $hasil['baris']),
-    'paginasi' => dataPaginasi($hasil['paginasi'], 'admin/tugas.php', parameterFilter($filter), 'tugas'),
+    'paginasi' => dataPaginasi($hasil['paginasi'], $folder . 'tugas.php', parameterFilter($filter), 'tugas'),
 ]);

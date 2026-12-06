@@ -1,7 +1,9 @@
 {{! =====================================================================
     app/tampilan/admin/tugas-form.html — form tambah/edit tugas
     Desain 24 & 25; modal m01 (pratinjau lampiran) & m02 (file gagal).
-    Logika: public/admin/tugas-form.php. Tugas baru dipetakan melalui angkatan → kelas → mata kuliah.
+    Logika: public/admin/tugas-form.php (juga sipen/tugas-form.php).
+    Admin: tugas baru dipetakan melalui angkatan → kelas → mata kuliah.
+    Sipen: angkatan & kelas otomatis kelasnya sendiri, hanya memilih mata kuliah.
     ===================================================================== }}
 <main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
     <a href="{{alamatBatal}}" class="tombol tombol-putih w-full lg:w-auto lg:px-8"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg> {{#modeEdit}}Kembali ke detail tugas{{/modeEdit}}{{^modeEdit}}Kembali ke daftar tugas{{/modeEdit}}</a>
@@ -11,7 +13,7 @@
     {{#tampilkanPemilihKelompok}}
         <section class="kartu mt-8 grid gap-5 p-6 sm:grid-cols-2" aria-label="Pilih kelompok mata kuliah">
             {{#perluPilihAngkatan}}
-                <form method="get" action="{{dasar}}admin/tugas-form.php" class="space-y-3">
+                <form method="get" action="{{kelola}}tugas-form.php" class="space-y-3">
                     {{#modeEdit}}<input type="hidden" name="id" value="{{tugas.id}}"><input type="hidden" name="ubah_kelompok" value="1">{{/modeEdit}}
                     <label for="pilih-angkatan-tugas" class="label">1. Pilih angkatan</label>
                     <select id="pilih-angkatan-tugas" name="angkatan" required class="masukan">
@@ -21,7 +23,7 @@
                 </form>
             {{/perluPilihAngkatan}}
             {{#perluPilihKelas}}
-                <form method="get" action="{{dasar}}admin/tugas-form.php" class="space-y-3">
+                <form method="get" action="{{kelola}}tugas-form.php" class="space-y-3">
                     {{#modeEdit}}<input type="hidden" name="id" value="{{tugas.id}}"><input type="hidden" name="ubah_kelompok" value="1">{{/modeEdit}}
                     <input type="hidden" name="angkatan" value="{{angkatanTerpilih}}">
                     <label for="pilih-kelas-tugas" class="label">2. Pilih kelas — {{namaAngkatan}}</label>
@@ -34,9 +36,10 @@
         </section>
     {{/tampilkanPemilihKelompok}}
     {{#adaKelompok}}
-        <div class="mt-8 flex items-center justify-between gap-3 rounded-lg bg-slate-50 p-4 text-sm">
+        <div class="mt-8 flex items-center justify-between gap-3 rounded-lg border bg-white p-4 text-sm">
             <p class="font-semibold">{{namaAngkatan}} · Kelas {{kelasTerpilih}}</p>
-            <a href="{{#modeEdit}}{{dasar}}admin/tugas-form.php?id={{tugas.id}}&amp;ubah_kelompok=1{{/modeEdit}}{{^modeEdit}}{{dasar}}admin/tugas-form.php{{/modeEdit}}" class="tombol tombol-putih">Ganti kelompok</a>
+            {{#adalahAdmin}}<a href="{{#modeEdit}}{{kelola}}tugas-form.php?id={{tugas.id}}&amp;ubah_kelompok=1{{/modeEdit}}{{^modeEdit}}{{kelola}}tugas-form.php{{/modeEdit}}" class="tombol tombol-putih">Ganti kelompok</a>{{/adalahAdmin}}
+            {{#adalahSipen}}<span class="text-xs text-slate">Kelas yang kamu urus</span>{{/adalahSipen}}
         </div>
     {{/adaKelompok}}
 
@@ -44,15 +47,22 @@
         <section class="kartu mt-8 p-6 lg:p-8">
             <h2 class="text-xl font-bold">Angkatan dan kelas mata kuliah belum diatur</h2>
             <p class="mt-3 text-[15px] leading-6 text-slate">Atur pemetaan mata kuliah di halaman kelola mata kuliah sebelum mengedit tugas ini.</p>
-            <a href="{{dasar}}admin/tugas-form.php?id={{tugas.id}}&amp;ubah_kelompok=1" class="tombol tombol-putih mt-4">Pindahkan tugas ke mata kuliah yang sudah dipetakan</a>
-            <a href="{{dasar}}admin/matkul.php" class="tombol tombol-emas mt-6">Kelola mata kuliah</a>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                <a href="{{kelola}}tugas-form.php?id={{tugas.id}}&amp;ubah_kelompok=1" class="tombol tombol-putih">Pindahkan tugas ke mata kuliah yang sudah dipetakan</a>
+                <a href="{{dasar}}admin/matkul.php" class="tombol tombol-emas">Kelola mata kuliah</a>
+            </div>
         </section>
     {{/kelompokBelumDipetakan}}
     {{^adaSemuaMataKuliah}}
         <section class="kartu mt-8 p-6 lg:p-8">
             <h2 class="text-2xl font-bold leading-8">Belum ada mata kuliah</h2>
-            <p class="mt-3 text-[15px] leading-6 text-slate">Setiap tugas harus masuk ke satu mata kuliah. Buat mata kuliah terlebih dulu.</p>
-            <a href="{{dasar}}admin/matkul.php" class="tombol tombol-emas mt-6">Kelola mata kuliah</a>
+            {{#adalahAdmin}}
+                <p class="mt-3 text-[15px] leading-6 text-slate">Setiap tugas harus masuk ke satu mata kuliah. Buat mata kuliah terlebih dulu.</p>
+                <a href="{{dasar}}admin/matkul.php" class="tombol tombol-emas mt-6">Kelola mata kuliah</a>
+            {{/adalahAdmin}}
+            {{#adalahSipen}}
+                <p class="mt-3 text-[15px] leading-6 text-slate">Admin belum membuat mata kuliah untuk {{kelasSipen}}. Hubungi admin agar mata kuliah kelasmu dibuat.</p>
+            {{/adalahSipen}}
         </section>
     {{/adaSemuaMataKuliah}}
     {{#adaKelompok}}
@@ -61,7 +71,7 @@
                 <section class="kartu mt-8 p-6 lg:p-8">
                     <h2 class="text-xl font-bold">Belum ada mata kuliah untuk kelompok ini</h2>
                     <p class="mt-3 text-[15px] leading-6 text-slate">Belum ada mata kuliah yang dipetakan ke {{namaAngkatan}}, kelas {{kelasTerpilih}}.</p>
-                    <a href="{{dasar}}admin/matkul.php" class="tombol tombol-emas mt-6">Atur mata kuliah</a>
+                    {{#adalahAdmin}}<a href="{{dasar}}admin/matkul.php" class="tombol tombol-emas mt-6">Atur mata kuliah</a>{{/adalahAdmin}}
                 </section>
             {{/adaMataKuliah}}
         {{/adaSemuaMataKuliah}}
@@ -69,7 +79,7 @@
     {{#adaMataKuliah}}
         <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_356px]">
             <!-- Form informasi tugas -->
-            <form method="post" action="{{dasar}}admin/tugas-simpan.php" enctype="multipart/form-data" class="kartu p-6 lg:p-7" novalidate>
+            <form method="post" action="{{kelola}}tugas-simpan.php" enctype="multipart/form-data" class="kartu p-6 lg:p-7" novalidate>
                 <input type="hidden" name="csrf" value="{{csrf}}">
                 <input type="hidden" name="angkatan" value="{{angkatanTerpilih}}">
                 <input type="hidden" name="kelas" value="{{kelasTerpilih}}">

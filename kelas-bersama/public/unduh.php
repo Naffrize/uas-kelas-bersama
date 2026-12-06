@@ -1,4 +1,18 @@
 <?php
+// =====================================================================
+// public/unduh.php — satu-satunya jalan mengunduh file di storage/ (aturan keamanan no. 9)
+// Diagram 9: login → ambil data → 404 bila tidak ada → periksa hak → kirim file.
+//   unduh.php?jenis=lampiran&tugas=ID                 (lampiran referensi tugas)
+//   unduh.php?jenis=hasil&tugas=ID&mhs=ID             (hasil kerja mahasiswa)
+//   ...&mode=preview                                  (PDF/gambar dibuka di tab, bukan diunduh)
+// Hak akses:
+//   admin     : semua file.
+//   dosen     : lampiran & hasil kerja mata kuliah yang ditugaskan kepadanya.
+//   sipen     : lampiran tugas kelasnya; hasil kerja hanya miliknya sendiri.
+//   mahasiswa : lampiran mata kuliah yang disetujui; hasil kerja hanya miliknya (U-13 → 403).
+// =====================================================================
+
+// ===== BAGIAN 1: KEAMANAN & GUARD =====
 require __DIR__ . '/../app/keamanan.php';
 require __DIR__ . '/../app/auth.php';
 require __DIR__ . '/../app/upload.php';
@@ -15,9 +29,11 @@ if (!in_array($jenis, ['lampiran', 'hasil'], true) || $idTugas === 0) {
     tidakDitemukan('File tidak ditemukan.');
 }
 
-// ===== LAMPIRAN TUGAS =====
+// ===== BAGIAN 2A: LAMPIRAN TUGAS =====
 if ($jenis === 'lampiran') {
-    $query = db()->prepare('SELECT mata_kuliah_id, lampiran_file AS file, lampiran_nama AS nama, lampiran_mime AS mime FROM tugas WHERE id = ?');
+    $query = db()->prepare('SELECT t.mata_kuliah_id, t.lampiran_file AS file, t.lampiran_nama AS nama, t.lampiran_mime AS mime,
+            mk.angkatan, mk.kelas
+        FROM tugas t JOIN mata_kuliah mk ON mk.id = t.mata_kuliah_id WHERE t.id = ?');
     $query->execute([$idTugas]);
     $data = $query->fetch();
 
@@ -25,7 +41,12 @@ if ($jenis === 'lampiran') {
         tidakDitemukan('File lampiran tidak ditemukan.');
     }
 
-    if (!$adalahAdminUnduh) {
+    // Sipen boleh membuka lampiran tugas kelasnya walau tidak mengikuti mata kuliah itu.
+    $lampiranKelasSipen = $peran === 'sipen'
+        && $data['angkatan'] !== null && $data['kelas'] !== null
+        && $data['angkatan'] === $pengguna['angkatan'] && $data['kelas'] === $pengguna['kelas'];
+
+    if (!$adalahAdminUnduh && !$lampiranKelasSipen) {
         if ($adalahDosenUnduh) {
             $query = db()->prepare('SELECT 1 FROM dosen_mata_kuliah WHERE dosen_id = ? AND mata_kuliah_id = ?');
             $query->execute([$pengguna['id'], $data['mata_kuliah_id']]);
@@ -39,7 +60,7 @@ if ($jenis === 'lampiran') {
         }
     }
 
-// ===== HASIL TUGAS MAHASISWA =====
+// ===== BAGIAN 2B: HASIL KERJA MAHASISWA =====
 } else {
     $idMahasiswa = ambilId(ambilGet('mhs'));
 
@@ -47,8 +68,9 @@ if ($jenis === 'lampiran') {
         tidakDitemukan('File tidak ditemukan.');
     }
 
+    // Mahasiswa & sipen hanya boleh mengunduh hasil kerjanya sendiri (ID dibandingkan dengan session).
     if (!$adalahAdminUnduh && !$adalahDosenUnduh && $idMahasiswa !== (int) $pengguna['id']) {
-        tampilkanGalat(403, 'Akses ditolak', 'Hasil kerja hanya dapat diunduh oleh pemiliknya dan admin.');
+        tampilkanGalat(403, 'Akses ditolak', 'Hasil kerja hanya dapat diunduh oleh pemiliknya, dosen pengampu, dan admin.');
     }
 
     $query = db()->prepare('SELECT t.mata_kuliah_id, tm.hasil_file AS file, tm.hasil_nama AS nama, tm.hasil_mime AS mime
@@ -71,7 +93,8 @@ if ($jenis === 'lampiran') {
         }
     }
 
-    // Mahasiswa dan dosen harus berasal dari pendaftaran yang disetujui.
+    // F-24: hasil kerja hanya dapat diakses selama pemiliknya masih anggota yang disetujui
+    // (mahasiswa yang dikeluarkan kehilangan akses; dosen hanya melihat anggota aktif).
     if (!$adalahAdminUnduh) {
         $query = db()->prepare("SELECT 1 FROM pendaftaran WHERE pengguna_id = ? AND mata_kuliah_id = ? AND status = 'disetujui'");
         $query->execute([$idMahasiswa, $data['mata_kuliah_id']]);
@@ -82,14 +105,15 @@ if ($jenis === 'lampiran') {
     }
 }
 
-// ===== VALIDASI FILE FISIK =====
+// ===== BAGIAN 3: VALIDASI FILE FISIK =====
 $path = pathFileUnggahan($jenis, $data['file']);
 
 if ($path === null) {
     tidakDitemukan('File fisik tidak ditemukan di server.');
 }
 
-// ===== KIRIM FILE =====
+// ===== BAGIAN 4: KIRIM FILE =====
+// Content-Type dari database (hasil finfo saat unggah, bukan dari nama file) + nosniff.
 $mime = array_key_exists($data['mime'], MIME_DOKUMEN)
     ? $data['mime']
     : 'application/octet-stream';

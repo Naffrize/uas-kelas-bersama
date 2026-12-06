@@ -2,16 +2,20 @@
 // =====================================================================
 // public/admin/tugas-detail.php — LOGIKA detail tugas admin + "Pengumpulan" (F-35, F-50)
 // Tampilan (HTML): app/tampilan/admin/tugas-detail.html (desain 23; modal m09).
+// Dipakai admin dan sipen (sipen/tugas-detail.php). Sipen sesama mahasiswa, jadi ia hanya
+// melihat RINGKASAN pengumpulan; daftar per mahasiswa & file hasil kerja khusus admin
+// (progres tiap mahasiswa tetap pribadi, PRD T3).
 // =====================================================================
 
 // ===== BAGIAN 1: KEAMANAN & GUARD =====
 require __DIR__ . '/../../app/keamanan.php';
 require __DIR__ . '/../../app/auth.php';
-$pengguna = wajibAdmin();
+$pengguna = wajibPengelola();
+$adalahAdminDetail = $pengguna['peran'] === 'admin';
 
-// ===== BAGIAN 2: DATA TUGAS =====
+// ===== BAGIAN 2: DATA TUGAS (di luar cakupan sipen → 404) =====
 $idTugas = ambilId(ambilGet('id'));
-$tugas = $idTugas > 0 ? tugasUntukAdmin($idTugas) : null;
+$tugas = $idTugas > 0 ? tugasUntukPengelola($idTugas, $pengguna) : null;
 if ($tugas === null) {
     tidakDitemukan('Tugas tidak ditemukan.');
 }
@@ -52,11 +56,12 @@ foreach ($query->fetchAll() as $baris) {
 // ===== BAGIAN 4: TAMPILKAN HTML =====
 tampilkanHalaman('admin/tugas-detail', [
     'judulHalaman' => $tugas['judul'],
-    'menuAktif' => 'tugas',
+    'menuAktif' => $adalahAdminDetail ? 'tugas' : 'kelola-tugas',
     'pengguna' => $pengguna,
     'tugas' => $tugas,
     'info' => [
         'pembuat' => $tugas['pembuat_nama'] ?? 'Admin',
+        'kelompok' => namaKelompok($tugas['mk_angkatan'], $tugas['mk_kelas']),
         'dibuat' => formatTanggalPendek($tugas['dibuat']),
         'diperbarui' => $tugas['diubah'] ? formatTanggalPendek($tugas['diubah']) : null,
         'deadline' => formatTanggalIndo($tugas['deadline']),
@@ -71,6 +76,8 @@ tampilkanHalaman('admin/tugas-detail', [
         'selesai' => $jumlahPerStatus['selesai'],
         'mengunggah' => $jumlahMengunggah,
     ],
-    'adaPengumpulan' => (bool) $pengumpulan,
-    'pengumpulan' => $pengumpulan,
+    // Daftar per mahasiswa (nama, progres, file) hanya dikirim ke tampilan admin.
+    'tampilkanDaftarPengumpulan' => $adalahAdminDetail,
+    'adaPengumpulan' => $adalahAdminDetail && $pengumpulan,
+    'pengumpulan' => $adalahAdminDetail ? $pengumpulan : [],
 ]);

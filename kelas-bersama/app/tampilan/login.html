@@ -1,19 +1,15 @@
 {{! =====================================================================
-    app/tampilan/login.html — halaman masuk (desain 01-login)
+    app/tampilan/login.html — halaman masuk (satu kolom; revisi: tidak lagi dua sisi)
     Logika: public/login.php. Data: email, adaEmail, ingat, pesanGalat, pesanInfo.
     ===================================================================== }}
-<div class="min-h-screen lg:grid lg:grid-cols-[40%_1fr]">
-    {{> layout/panel-auth}}
+<div class="flex min-h-screen flex-col">
+    {{> layout/kepala-tamu}}
 
-    <main id="konten" class="flex min-h-screen flex-col justify-center px-6 py-12 lg:px-16">
-        <div class="mx-auto w-full max-w-[440px]">
-            <p class="mb-12 flex items-center gap-3 lg:hidden">
-                <img src="{{dasar}}assets/img/logo-kb-ikon.png" alt="" class="size-10">
-                <span class="text-[13px] font-bold tracking-wide">KELAS BERSAMA</span>
-            </p>
+    <main id="konten" class="flex flex-1 flex-col items-center justify-center px-6 py-10 lg:py-16">
+        <div class="kartu w-full max-w-[480px] p-6 shadow-sm sm:p-10">
 
-            <p class="remah">Mulai dari sini</p>
-            <h1 class="mt-5 text-[28px] font-bold leading-10 tracking-tight lg:text-4xl lg:leading-[46px]">Selamat datang kembali.</h1>
+            <p class="remah">Masuk</p>
+            <h1 class="mt-4 text-[28px] font-bold leading-10 tracking-tight lg:text-[32px] lg:leading-[42px]">Selamat datang kembali.</h1>
             <p class="mt-4 text-sm text-slate">Masuk dan lanjutkan langkah kecilmu hari ini.</p>
 
             {{#pesanInfo}}
@@ -47,7 +43,7 @@
             </form>
 
             <a href="{{dasar}}register.php" class="tombol tombol-putih mt-5 w-full">Belum punya akun? Daftar mahasiswa</a>
-            <p class="mt-6 text-xs leading-[17px] text-slate">Akses sesuai peran akun. Admin mengelola mata kuliah dan tugas; mahasiswa berkolaborasi dan mencatat progres pribadi.</p>
+            <p class="mt-6 text-xs leading-[17px] text-slate">Satu pintu masuk untuk semua peran: mahasiswa, sipen, dosen, dan admin. Sistem mengarahkan ke dashboard sesuai akunmu.</p>
         </div>
     </main>
 </div>

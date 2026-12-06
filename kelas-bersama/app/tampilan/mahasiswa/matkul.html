@@ -7,9 +7,9 @@
 <main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
     <p class="remah">{{#adaDisetujui}}Workspace / Mahasiswa{{/adaDisetujui}}{{^adaDisetujui}}Langkah terakhir{{/adaDisetujui}}</p>
     <h1 class="judul-halaman mt-3">{{#adaDisetujui}}Pilih mata kuliah{{/adaDisetujui}}{{^adaDisetujui}}Temukan mata kuliahmu.{{/adaDisetujui}}</h1>
-    <p class="teks-sekunder mt-2 max-w-2xl">Ajukan gabung ke mata kuliah yang ingin kamu ikuti. Admin meninjau setiap pengajuan; setelah disetujui, tugasnya muncul di to-do list-mu.</p>
+    <p class="teks-sekunder mt-2 max-w-2xl">Ajukan gabung ke mata kuliah yang ingin kamu ikuti. Sipen kelas atau admin meninjau setiap pengajuan; setelah disetujui, tugasnya muncul di to-do list-mu.</p>
 
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white px-5 py-4">
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-5 py-4">
         <p class="text-sm font-semibold">{{namaAngkatan}} · Kelas {{kelasTerpilih}}</p>
         <a href="{{dasar}}mahasiswa/pilih-kelompok.php?ubah=1" class="tombol tombol-putih">Ubah angkatan/kelas</a>
     </div>
@@ -22,7 +22,7 @@
     {{/tidakAdaMataKuliah}}
     {{#adaMataKuliah}}
         <p class="mt-8 text-sm font-semibold text-slate">Mata kuliah yang tersedia untuk kelasmu</p>
-        <ul class="mt-8 grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <ul class="mt-4 grid gap-4 lg:grid-cols-2 lg:gap-6">
             {{#daftarMataKuliah}}
                 <li class="kartu flex flex-col overflow-hidden" data-warna="{{warna}}">
                     <!-- Kepala kartu berwarna sesuai pilihan admin -->

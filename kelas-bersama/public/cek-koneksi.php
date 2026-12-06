@@ -85,28 +85,34 @@ $hasil[] = [
 
 // 4c. Data contoh & akun admin (hanya bila tabel sudah lengkap).
 if (!$tabelKurang) {
-    // Kolom warna mata kuliah (ditambahkan setelah versi awal; database lama perlu migrasi).
-    $query = $pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS
-        WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'mata_kuliah' AND COLUMN_NAME = 'warna'");
-    $query->execute([$namaDatabase]);
-    $adaKolomWarna = (int) $query->fetchColumn() > 0;
-    $hasil[] = [
-        'Kolom warna mata kuliah',
-        $adaKolomWarna,
-        $adaKolomWarna ? 'Tersedia.' : 'Belum ada. Impor database/migrasi-warna-matkul.sql (data lama tidak terhapus).',
-    ];
-
-    $query = $pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS
+    // Struktur tambahan setelah versi awal (database lama perlu migrasi-terbaru.sql):
+    // kolom warna, angkatan & kelas, peran dosen + sipen, dan tabel dosen_mata_kuliah.
+    $query = $pdo->prepare("SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS
         WHERE TABLE_SCHEMA = ? AND (
-            (TABLE_NAME = 'pengguna' AND COLUMN_NAME IN ('angkatan', 'kelas'))
-            OR (TABLE_NAME = 'mata_kuliah' AND COLUMN_NAME IN ('angkatan', 'kelas'))
+            (TABLE_NAME = 'mata_kuliah' AND COLUMN_NAME IN ('warna', 'angkatan', 'kelas'))
+            OR (TABLE_NAME = 'pengguna' AND COLUMN_NAME IN ('angkatan', 'kelas', 'peran'))
+            OR (TABLE_NAME = 'dosen_mata_kuliah' AND COLUMN_NAME = 'dosen_id')
         )");
     $query->execute([$namaDatabase]);
-    $adaKolomAngkatanKelas = (int) $query->fetchColumn() === 4;
+    $kolomAda = [];
+    foreach ($query->fetchAll() as $kolom) {
+        $kolomAda[$kolom['TABLE_NAME'] . '.' . $kolom['COLUMN_NAME']] = $kolom['COLUMN_TYPE'];
+    }
+    $syaratStruktur = [
+        'kolom warna mata kuliah' => isset($kolomAda['mata_kuliah.warna']),
+        'angkatan & kelas' => isset($kolomAda['mata_kuliah.angkatan'], $kolomAda['mata_kuliah.kelas'],
+            $kolomAda['pengguna.angkatan'], $kolomAda['pengguna.kelas']),
+        'peran dosen & sipen' => str_contains($kolomAda['pengguna.peran'] ?? '', "'sipen'")
+            && str_contains($kolomAda['pengguna.peran'] ?? '', "'dosen'"),
+        'tabel dosen_mata_kuliah' => isset($kolomAda['dosen_mata_kuliah.dosen_id']),
+    ];
+    $strukturKurang = array_keys(array_filter($syaratStruktur, fn ($ada) => !$ada));
     $hasil[] = [
-        'Kolom angkatan dan kelas',
-        $adaKolomAngkatanKelas,
-        $adaKolomAngkatanKelas ? 'Tersedia.' : 'Belum ada. Impor database/migrasi-angkatan-kelas.sql (data lama tidak terhapus).',
+        'Struktur terbaru (warna, kelas, dosen, sipen)',
+        !$strukturKurang,
+        $strukturKurang
+            ? 'Belum ada: ' . implode(', ', $strukturKurang) . '. Impor database/migrasi-terbaru.sql (data lama tidak terhapus).'
+            : 'Lengkap.',
     ];
 
     $jumlahMataKuliah = (int) $pdo->query('SELECT COUNT(*) FROM mata_kuliah')->fetchColumn();

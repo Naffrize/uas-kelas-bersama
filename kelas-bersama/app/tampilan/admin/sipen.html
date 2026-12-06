@@ -1,0 +1,90 @@
+{{! =====================================================================
+    app/tampilan/admin/sipen.html — kelola sipen (mahasiswa pengurus kelas)
+    Logika: public/admin/sipen.php. Form dikirim ke admin/sipen-aksi.php.
+    Data: jumlahSipen, daftarSipen (id, nama, email, avatar, kelompok),
+    kelasTanpaSipen (kelompok, jumlahMk), nilaiEmail, galat.
+    ===================================================================== }}
+<main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
+    <p class="remah">Workspace / Admin / Sipen</p>
+    <h1 class="judul-halaman mt-3">Sipen kelas</h1>
+    <p class="teks-sekunder mt-2 max-w-2xl">Sipen adalah mahasiswa pengurus kelas. Ia tetap mengerjakan tugasnya sendiri, dan juga dapat menambah tugas serta menyetujui anggota untuk mata kuliah di angkatan & kelasnya saja.</p>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <!-- Daftar sipen -->
+        <section class="kartu p-6" aria-labelledby="judul-daftar-sipen">
+            <div class="flex items-baseline justify-between gap-3">
+                <h2 id="judul-daftar-sipen" class="judul-bagian">Daftar sipen</h2>
+                <p class="text-sm text-slate">{{jumlahSipen}} orang</p>
+            </div>
+
+            {{^adaSipen}}
+                <div class="mt-5 rounded-lg bg-warm p-5">
+                    <p class="font-semibold">Belum ada sipen.</p>
+                    <p class="mt-1 text-sm text-slate">Tunjuk mahasiswa lewat formulir di samping.</p>
+                </div>
+            {{/adaSipen}}
+            {{#adaSipen}}
+                <ul class="mt-5 space-y-3">
+                    {{#daftarSipen}}
+                        <li class="flex flex-col gap-3 rounded-lg bg-warm p-4 sm:flex-row sm:items-center">
+                            <div class="flex min-w-0 flex-1 items-center gap-3">
+                                {{#avatar}}{{> komponen/avatar-10}}{{/avatar}}
+                                <div class="min-w-0">
+                                    <p class="truncate text-[15px] font-semibold">{{nama}}</p>
+                                    <p class="truncate text-xs text-slate">{{email}}</p>
+                                </div>
+                            </div>
+                            <span class="lencana self-start bg-gold-muda text-navy sm:self-auto">{{kelompok}}</span>
+                            <form method="post" action="{{dasar}}admin/sipen-aksi.php"
+                                  data-konfirmasi data-judul="Cabut peran sipen?" data-pesan="{{nama}} kembali menjadi mahasiswa biasa dan tidak dapat lagi mengelola tugas maupun anggota {{kelompok}}." data-tombol="Ya, cabut">
+                                <input type="hidden" name="csrf" value="{{csrf}}">
+                                <input type="hidden" name="aksi" value="cabut">
+                                <input type="hidden" name="id" value="{{id}}">
+                                <button type="submit" class="tombol tombol-putih w-full px-4 sm:w-auto">Cabut</button>
+                            </form>
+                        </li>
+                    {{/daftarSipen}}
+                </ul>
+            {{/adaSipen}}
+        </section>
+
+        <div class="space-y-6">
+            <!-- Tunjuk sipen -->
+            <section class="kartu p-6" aria-labelledby="judul-tunjuk">
+                <h2 id="judul-tunjuk" class="judul-bagian">Tunjuk sipen</h2>
+                <p class="mt-2 text-sm text-slate">Masukkan email mahasiswa. Kelas yang diurus mengikuti angkatan & kelas pilihan mahasiswa itu.</p>
+                <form method="post" action="{{dasar}}admin/sipen-aksi.php" class="mt-5 space-y-4" novalidate>
+                    <input type="hidden" name="csrf" value="{{csrf}}">
+                    <input type="hidden" name="aksi" value="tunjuk">
+                    <div>
+                        <label for="email-sipen" class="label">Email mahasiswa *</label>
+                        <input id="email-sipen" name="email" type="email" maxlength="120" required autocomplete="off"
+                               class="masukan{{#galat.email}} masukan-galat{{/galat.email}}" value="{{nilaiEmail}}" placeholder="nama@kampus.ac.id"
+                               {{#galat.email}}aria-describedby="galat-email-sipen" aria-invalid="true"{{/galat.email}}>
+                        {{#galat.email}}<p class="galat-isian" id="galat-email-sipen">{{galat.email}}</p>{{/galat.email}}
+                    </div>
+                    <button type="submit" class="tombol tombol-emas w-full">Jadikan sipen</button>
+                </form>
+            </section>
+
+            <!-- Kelas yang belum punya sipen -->
+            <section class="kartu p-6" aria-labelledby="judul-tanpa-sipen">
+                <h2 id="judul-tanpa-sipen" class="judul-bagian">Kelas tanpa sipen</h2>
+                {{^adaKelasTanpaSipen}}
+                    <p class="mt-3 text-sm text-slate">Semua kelas yang punya mata kuliah sudah memiliki sipen.</p>
+                {{/adaKelasTanpaSipen}}
+                {{#adaKelasTanpaSipen}}
+                    <ul class="mt-4 space-y-2 text-sm">
+                        {{#kelasTanpaSipen}}
+                            <li class="flex items-center justify-between gap-3 rounded-lg border px-4 py-3">
+                                <span class="font-semibold">{{kelompok}}</span>
+                                <span class="text-slate">{{jumlahMk}} mata kuliah</span>
+                            </li>
+                        {{/kelasTanpaSipen}}
+                    </ul>
+                    <p class="mt-3 text-xs leading-[17px] text-slate">Tugas & persetujuan kelas ini tetap bisa diurus admin.</p>
+                {{/adaKelasTanpaSipen}}
+            </section>
+        </div>
+    </div>
+</main>

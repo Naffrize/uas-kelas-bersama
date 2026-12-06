@@ -1,0 +1,22 @@
+{{! =====================================================================
+    app/tampilan/layout/kepala-tamu.html — bilah atas halaman tamu (beranda, masuk, daftar)
+    Logo selalu kembali ke beranda (landing page). Tombol di kanan disembunyikan
+    di halaman yang sedang dibuka (data: diBeranda, diMasuk, diDaftar).
+    ===================================================================== }}
+<header class="border-b bg-white/95 backdrop-blur {{#diBeranda}}sticky top-0 z-20{{/diBeranda}}">
+    <div class="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-6 py-4 lg:px-10">
+        <a href="{{dasar}}" class="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate">
+            <img src="{{dasar}}assets/img/logo-kb-ikon.png" alt="" class="size-10">
+            <span class="text-[13px] font-bold tracking-wide">KELAS BERSAMA</span>
+        </a>
+        <nav class="flex items-center gap-2" aria-label="Akun">
+            {{^diBeranda}}
+                <a href="{{dasar}}" class="tombol px-4 text-sm text-slate hover:text-navy">← Beranda</a>
+            {{/diBeranda}}
+            {{#diBeranda}}
+                <a href="{{dasar}}register.php" class="tombol tombol-putih hidden px-5 sm:inline-flex">Daftar</a>
+                <a href="{{dasar}}login.php" class="tombol tombol-emas px-6">Masuk</a>
+            {{/diBeranda}}
+        </nav>
+    </div>
+</header>

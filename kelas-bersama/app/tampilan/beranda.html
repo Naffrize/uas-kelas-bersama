@@ -1,0 +1,143 @@
+{{! =====================================================================
+    app/tampilan/beranda.html — landing page untuk tamu (belum login)
+    Berisi penjelasan website, alasan dibuat, peran pengguna, dan cara mulai.
+    Pengguna baru menuju halaman masuk setelah menekan tombol "Masuk".
+    Logika: public/index.php. Data: ringkasPanel (angka sungguhan dari database:
+    mata_kuliah, tugas, anggota, kapasitas), diBeranda.
+    ===================================================================== }}
+{{> layout/kepala-tamu}}
+
+<main id="konten">
+    <!-- 1. Pembuka -->
+    <section class="bg-navy text-white">
+        <div class="mx-auto grid max-w-[1180px] gap-10 px-6 py-16 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-center lg:px-10 lg:py-24">
+            <div>
+                <p class="label-emas">Ruang kolaborasi akademik</p>
+                <h1 class="mt-5 text-[36px] font-bold leading-[44px] tracking-tight lg:text-[56px] lg:leading-[66px]">Satu angkatan.<br>Satu tempat untuk<br>semua tugas kuliah.</h1>
+                <p class="mt-6 max-w-xl text-base leading-7 text-white/85 lg:text-lg">Kelas Bersama mengumpulkan tugas setiap mata kuliah dalam satu to-do list. Mahasiswa mencatat progresnya sendiri dan mengunggah hasil kerja tanpa harus mencari info di banyak grup chat.</p>
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                    <a href="{{dasar}}login.php" class="tombol tombol-emas px-10">Masuk</a>
+                    <a href="{{dasar}}register.php" class="tombol border border-white/40 px-8 text-white hover:bg-navy-muda">Daftar sebagai mahasiswa</a>
+                </div>
+            </div>
+            <div class="rounded-xl bg-navy-muda p-6 lg:p-8" aria-label="Angka Kelas Bersama saat ini">
+                <p class="label-emas">Saat ini di Kelas Bersama</p>
+                <dl class="mt-6 grid grid-cols-2 gap-6">
+                    <div><dt class="text-sm text-white/70">Mata kuliah</dt><dd class="mt-1 text-3xl font-bold">{{ringkasPanel.mata_kuliah}}</dd></div>
+                    <div><dt class="text-sm text-white/70">Tugas dibagikan</dt><dd class="mt-1 text-3xl font-bold">{{ringkasPanel.tugas}}</dd></div>
+                    <div><dt class="text-sm text-white/70">Mahasiswa aktif</dt><dd class="mt-1 text-3xl font-bold">{{ringkasPanel.anggota}}</dd></div>
+                    <div><dt class="text-sm text-white/70">Total kapasitas</dt><dd class="mt-1 text-3xl font-bold">{{ringkasPanel.kapasitas}}</dd></div>
+                </dl>
+                <p class="mt-6 text-[11px] font-medium tracking-wide text-white/70">TERHUBUNG UNTUK TUMBUH BERSAMA.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Apa itu Kelas Bersama -->
+    <section class="mx-auto max-w-[1180px] px-6 py-16 lg:px-10 lg:py-20" aria-labelledby="judul-apa">
+        <p class="label-emas">Tentang website</p>
+        <h2 id="judul-apa" class="mt-3 text-[28px] font-bold leading-9 tracking-tight lg:text-4xl lg:leading-[46px]">Apa itu Kelas Bersama?</h2>
+        <p class="teks-sekunder mt-4 max-w-2xl text-base leading-7">Website pengelola tugas kuliah untuk satu angkatan. Setiap mahasiswa memilih angkatan dan kelasnya, lalu bergabung ke mata kuliah yang ia ikuti. Tugas dari mata kuliah itu otomatis masuk ke to-do list-nya.</p>
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+            <article class="kartu p-6">
+                <span class="inline-flex size-11 items-center justify-center rounded-lg bg-gold-muda text-navy" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg></span>
+                <h3 class="mt-5 text-lg font-bold">To-do per mata kuliah</h3>
+                <p class="mt-2 text-sm leading-6 text-slate">Judul, deskripsi, hal yang perlu disiapkan, deadline, dan lampiran tugas tersusun rapi per mata kuliah.</p>
+            </article>
+            <article class="kartu p-6">
+                <span class="inline-flex size-11 items-center justify-center rounded-lg bg-hijau-muda text-hijau" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg></span>
+                <h3 class="mt-5 text-lg font-bold">Progres pribadi</h3>
+                <p class="mt-2 text-sm leading-6 text-slate">Tandai tugas belum mulai, sedang dikerjakan, atau selesai. Progresmu hanya terlihat olehmu sendiri.</p>
+            </article>
+            <article class="kartu p-6">
+                <span class="inline-flex size-11 items-center justify-center rounded-lg bg-mk-latar text-mk-teks" data-warna="biru" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg></span>
+                <h3 class="mt-5 text-lg font-bold">Unggah hasil kerja</h3>
+                <p class="mt-2 text-sm leading-6 text-slate">Kirim PDF, dokumen, atau foto hasil kerja langsung di halaman tugas. Dosen pengampu dapat memantaunya.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- 3. Kenapa dibuat -->
+    <section class="border-y bg-white" aria-labelledby="judul-alasan">
+        <div class="mx-auto grid max-w-[1180px] gap-10 px-6 py-16 lg:grid-cols-2 lg:px-10 lg:py-20">
+            <div>
+                <p class="label-emas">Alasan website ini dibuat</p>
+                <h2 id="judul-alasan" class="mt-3 text-[28px] font-bold leading-9 tracking-tight lg:text-4xl lg:leading-[46px]">Info tugas terlalu tersebar.</h2>
+                <p class="teks-sekunder mt-4 text-base leading-7">Di satu angkatan, info tugas datang dari banyak kanal: grup chat, LMS, sampai pengumuman lisan di kelas. Akibatnya tugas mudah terlewat dan setiap orang menyusun catatannya sendiri-sendiri.</p>
+            </div>
+            <ul class="space-y-4">
+                <li class="flex gap-4 rounded-xl bg-warm p-5">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-gold">01</span>
+                    <div><p class="font-semibold">Tugas tenggelam di chat</p><p class="mt-1 text-sm leading-6 text-slate">Pesan tugas tertimbun obrolan lain. Di sini setiap tugas punya halaman sendiri lengkap dengan deadline.</p></div>
+                </li>
+                <li class="flex gap-4 rounded-xl bg-warm p-5">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-gold">02</span>
+                    <div><p class="font-semibold">Deadline sulit dipantau</p><p class="mt-1 text-sm leading-6 text-slate">Dashboard menampilkan tugas dengan deadline terdekat dan menandai yang sudah terlewat.</p></div>
+                </li>
+                <li class="flex gap-4 rounded-xl bg-warm p-5">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-gold">03</span>
+                    <div><p class="font-semibold">Pengumpulan tercecer</p><p class="mt-1 text-sm leading-6 text-slate">Hasil kerja terkumpul di satu tempat, rapi per tugas, dan aman karena hanya bisa dibuka oleh yang berhak.</p></div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- 4. Peran -->
+    <section class="mx-auto max-w-[1180px] px-6 py-16 lg:px-10 lg:py-20" aria-labelledby="judul-peran">
+        <p class="label-emas">Peran pengguna</p>
+        <h2 id="judul-peran" class="mt-3 text-[28px] font-bold leading-9 tracking-tight lg:text-4xl lg:leading-[46px]">Setiap orang punya ruangnya sendiri.</h2>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <article class="kartu p-6">
+                <p class="lencana bg-gold-muda text-navy">Mahasiswa</p>
+                <p class="mt-4 text-sm leading-6 text-slate">Mendaftar sendiri, memilih angkatan & kelas, bergabung ke mata kuliah, mencatat progres, dan mengunggah hasil kerja.</p>
+            </article>
+            <article class="kartu p-6">
+                <p class="lencana bg-gold-muda text-navy">Sipen</p>
+                <p class="mt-4 text-sm leading-6 text-slate">Mahasiswa pengurus kelas yang ditunjuk admin. Menambah tugas dan menyetujui anggota untuk kelasnya sendiri.</p>
+            </article>
+            <article class="kartu p-6">
+                <p class="lencana bg-gold-muda text-navy">Dosen</p>
+                <p class="mt-4 text-sm leading-6 text-slate">Memantau tugas dan file pengumpulan mahasiswa pada mata kuliah yang diampunya.</p>
+            </article>
+            <article class="kartu p-6">
+                <p class="lencana bg-gold-muda text-navy">Admin</p>
+                <p class="mt-4 text-sm leading-6 text-slate">Mengelola mata kuliah tiap kelas, akun dosen, penunjukan sipen, tugas, dan persetujuan anggota.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- 5. Cara mulai -->
+    <section class="bg-white" aria-labelledby="judul-mulai">
+        <div class="mx-auto max-w-[1180px] px-6 py-16 lg:px-10 lg:py-20">
+            <p class="label-emas">Cara mulai</p>
+            <h2 id="judul-mulai" class="mt-3 text-[28px] font-bold leading-9 tracking-tight lg:text-4xl lg:leading-[46px]">Empat langkah, lalu fokus mengerjakan.</h2>
+            <ol class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+                <li class="rounded-xl border p-6"><p class="text-3xl font-bold text-gold">1</p><p class="mt-3 font-semibold">Daftar akun</p><p class="mt-1 text-sm leading-6 text-slate">Isi nama, email kampus, dan kata sandi.</p></li>
+                <li class="rounded-xl border p-6"><p class="text-3xl font-bold text-gold">2</p><p class="mt-3 font-semibold">Pilih angkatan & kelas</p><p class="mt-1 text-sm leading-6 text-slate">Mata kuliah yang muncul menyesuaikan kelasmu.</p></li>
+                <li class="rounded-xl border p-6"><p class="text-3xl font-bold text-gold">3</p><p class="mt-3 font-semibold">Ajukan gabung</p><p class="mt-1 text-sm leading-6 text-slate">Sipen kelas atau admin menyetujui pengajuanmu.</p></li>
+                <li class="rounded-xl border p-6"><p class="text-3xl font-bold text-gold">4</p><p class="mt-3 font-semibold">Kerjakan & centang</p><p class="mt-1 text-sm leading-6 text-slate">Catat progres dan unggah hasil kerja sebelum deadline.</p></li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- 6. Ajakan masuk -->
+    <section class="mx-auto max-w-[1180px] px-6 py-16 lg:px-10 lg:py-20">
+        <div class="flex flex-col gap-6 rounded-2xl bg-navy p-8 text-white lg:flex-row lg:items-center lg:justify-between lg:p-12">
+            <div>
+                <h2 class="text-2xl font-bold leading-8 lg:text-3xl">Sudah punya akun?</h2>
+                <p class="mt-2 text-white/80">Masuk untuk melihat to-do list mata kuliahmu hari ini.</p>
+            </div>
+            <div class="flex flex-col gap-3 sm:flex-row">
+                <a href="{{dasar}}login.php" class="tombol tombol-emas px-10">Masuk</a>
+                <a href="{{dasar}}register.php" class="tombol border border-white/40 px-8 text-white hover:bg-navy-muda">Belum punya? Daftar</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="border-t bg-white">
+    <div class="mx-auto flex max-w-[1180px] flex-col gap-2 px-6 py-6 text-xs text-slate sm:flex-row sm:justify-between lg:px-10">
+        <p>Kelas Bersama · Ruang kolaborasi akademik</p>
+        <p>Proyek akhir Pemrograman Web · Teknik Informatika UMKT</p>
+    </div>
+</footer>

@@ -1,12 +1,15 @@
 <?php
 // =====================================================================
-// app/auth.php â€” status login, guard peran, dan "Ingat saya" (aturan 2, 4, 5)
+// app/auth.php — status login, guard peran, dan "Ingat saya" (aturan 2, 4, 5)
 //
+// Empat peran: admin, mahasiswa, sipen (mahasiswa pengurus kelas), dan dosen.
 // Halaman terlindungi memanggil guard di baris awal:
-//     $pengguna = wajibLogin();      // admin & mahasiswa
+//     $pengguna = wajibLogin();      // semua peran
 //     $pengguna = wajibAdmin();      // khusus admin
-//   $pengguna = wajibMahasiswa();  // khusus mahasiswa dengan angkatan/kelas terpilih
-// Halaman tamu (login/registrasi) memanggil wajibTamu(); mahasiswa baru memilih angkatan/kelas dahulu.
+//     $pengguna = wajibMahasiswa();  // mahasiswa & sipen yang sudah memilih angkatan/kelas
+//     $pengguna = wajibDosen();      // khusus dosen
+//     $pengguna = wajibPengelola();  // admin (folder admin/) atau sipen (folder sipen/)
+// Halaman tamu (beranda, login, registrasi) memanggil wajibTamu().
 // =====================================================================
 require_once __DIR__ . '/keamanan.php';
 require_once __DIR__ . '/komponen.php';
@@ -71,6 +74,7 @@ function keluarkanPengguna(): void
     session_destroy();
 }
 
+// Sipen tetap seorang mahasiswa, jadi dashboard-nya dashboard mahasiswa (+ panel sipen).
 function dashboardUntuk(string $peran): string
 {
     return match ($peran) {
@@ -80,9 +84,15 @@ function dashboardUntuk(string $peran): string
     };
 }
 
+// Mahasiswa biasa dan sipen sama-sama boleh memakai halaman mahasiswa.
+function berperanMahasiswa(array $pengguna): bool
+{
+    return in_array($pengguna['peran'], ['mahasiswa', 'sipen'], true);
+}
+
 function mahasiswaPerluPilihKelompok(array $pengguna): bool
 {
-    return $pengguna['peran'] === 'mahasiswa'
+    return berperanMahasiswa($pengguna)
         && (!array_key_exists((string) ($pengguna['angkatan'] ?? ''), PILIHAN_ANGKATAN)
             || !array_key_exists((string) ($pengguna['kelas'] ?? ''), PILIHAN_KELAS));
 }
@@ -121,7 +131,7 @@ function wajibAdmin(): array
 function wajibMahasiswa(bool $harusPilihKelompok = true): array
 {
     $pengguna = wajibLogin();
-    if ($pengguna['peran'] !== 'mahasiswa') {
+    if (!berperanMahasiswa($pengguna)) {
         tampilkanGalat(403, 'Akses ditolak', 'Halaman ini khusus mahasiswa. Silakan kembali ke dashboard Anda.');
     }
     if ($harusPilihKelompok && mahasiswaPerluPilihKelompok($pengguna)) {
@@ -138,6 +148,29 @@ function wajibDosen(): array
     }
     return $pengguna;
 }
+
+// Pengelola tugas & anggota: admin (semua mata kuliah) atau sipen (hanya mata kuliah
+// angkatan + kelasnya sendiri, lihat cakupanKelola() di app/kueri.php).
+// File di public/sipen/ memuat logika yang sama dengan public/admin/, jadi guard ini
+// juga memeriksa folder halaman: admin hanya lewat admin/, sipen hanya lewat sipen/.
+function wajibPengelola(): array
+{
+    $pengguna = wajibLogin();
+    $folder = basename(dirname((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')));
+    $boleh = ($pengguna['peran'] === 'admin' && $folder === 'admin')
+        || ($pengguna['peran'] === 'sipen' && $folder === 'sipen' && !mahasiswaPerluPilihKelompok($pengguna));
+    if (!$boleh) {
+        tampilkanGalat(403, 'Akses ditolak', 'Halaman ini khusus pengelola kelas. Silakan kembali ke dashboard Anda.');
+    }
+    return $pengguna;
+}
+
+// Folder halaman kelola milik pengguna: "admin/" atau "sipen/".
+function folderKelola(array $pengguna): string
+{
+    return $pengguna['peran'] === 'sipen' ? 'sipen/' : 'admin/';
+}
+
 // Halaman tamu: pengguna yang sudah login langsung diarahkan ke dashboard-nya.
 function wajibTamu(): void
 {
@@ -164,6 +197,7 @@ function alamatSetelahLogin(array $akun): string
         $awalanBoleh = match ($akun['peran']) {
             'admin' => ['admin/', 'profil.php', 'unduh.php'],
             'dosen' => ['dosen/', 'profil.php', 'unduh.php'],
+            'sipen' => ['mahasiswa/', 'sipen/', 'profil.php', 'unduh.php'],
             default => ['mahasiswa/', 'profil.php', 'unduh.php'],
         };
         foreach ($awalanBoleh as $awalan) {
@@ -240,6 +274,3 @@ function hapusSemuaTokenIngat(int $idPengguna): void
     db()->prepare('DELETE FROM token_ingat WHERE pengguna_id = ?')->execute([$idPengguna]);
     aturCookieIngat('', time() - 3600);
 }
-
-
-

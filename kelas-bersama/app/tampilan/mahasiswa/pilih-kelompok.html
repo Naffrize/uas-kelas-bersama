@@ -1,13 +1,31 @@
 {{! =====================================================================
     app/tampilan/mahasiswa/pilih-kelompok.html — langkah awal angkatan → kelas.
     Setelah langkah ini, mahasiswa masuk ke halaman pilih mata kuliah.
+    Logika: public/mahasiswa/pilih-kelompok.php. Data: mengubah, kelompokSaatIni,
+    terkunciSipen, perluPilihAngkatan, perluPilihKelas, opsiAngkatan, opsiKelas.
     ===================================================================== }}
 <main id="konten" class="mx-auto max-w-[760px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
-    <p class="remah">Langkah awal</p>
+    <p class="remah">{{#mengubah}}Ubah kelas{{/mengubah}}{{^mengubah}}Langkah awal{{/mengubah}}</p>
     <h1 class="judul-halaman mt-3">Pilih angkatan dan kelas</h1>
-    <p class="teks-sekunder mt-2">Tentukan angkatan dan kelasmu terlebih dahulu. Setelah itu, kamu akan diarahkan ke pilihan mata kuliah.</p>
+    <p class="teks-sekunder mt-2">Mata kuliah yang bisa kamu ikuti menyesuaikan angkatan dan kelasmu. Setelah memilih, kamu diarahkan ke pilihan mata kuliah.</p>
 
-    <section class="kartu mt-8 space-y-6 p-6 sm:p-8" aria-label="Pilih angkatan dan kelas">
+    {{#mengubah}}
+        <div class="mt-6 rounded-xl border bg-white px-5 py-4 text-sm">
+            <p>Saat ini: <strong>{{kelompokSaatIni}}</strong></p>
+            {{^terkunciSipen}}<p class="mt-1 text-slate">Pengajuan yang masih menunggu di kelas lama akan dibatalkan. Mata kuliah yang sudah disetujui tetap kamu ikuti.</p>{{/terkunciSipen}}
+        </div>
+    {{/mengubah}}
+
+    {{#terkunciSipen}}
+        <section class="kartu mt-6 p-6 sm:p-8">
+            <h2 class="judul-bagian">Kelas sipen terkunci</h2>
+            <p class="teks-sekunder mt-2">Kamu adalah sipen {{kelompokSaatIni}}. Angkatan dan kelas sipen hanya dapat diubah oleh admin.</p>
+            <a href="{{dasar}}mahasiswa/matkul.php" class="tombol tombol-putih mt-6">Kembali ke pilih mata kuliah</a>
+        </section>
+    {{/terkunciSipen}}
+
+    {{^terkunciSipen}}
+    <section class="kartu mt-6 space-y-6 p-6 sm:p-8" aria-label="Pilih angkatan dan kelas">
         {{#perluPilihAngkatan}}
             <form method="post" action="{{dasar}}mahasiswa/pilih-kelompok.php" class="space-y-4">
                 <input type="hidden" name="csrf" value="{{csrf}}">
@@ -18,6 +36,7 @@
                 </select>
                 <button type="submit" class="tombol tombol-emas w-full">Lanjut pilih kelas</button>
             </form>
+            {{#mengubah}}<a href="{{dasar}}mahasiswa/matkul.php" class="tombol tombol-putih w-full">Batal</a>{{/mengubah}}
         {{/perluPilihAngkatan}}
         {{#perluPilihKelas}}
             <form method="post" action="{{dasar}}mahasiswa/pilih-kelompok.php" class="space-y-4">
@@ -32,4 +51,5 @@
             </form>
         {{/perluPilihKelas}}
     </section>
+    {{/terkunciSipen}}
 </main>

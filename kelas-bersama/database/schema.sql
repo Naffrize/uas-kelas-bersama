@@ -23,6 +23,7 @@ USE uas_kelas_bersama;
 --    Tabel ANAK (pemilik foreign key) dihapus lebih dulu, baru tabel
 --    INDUK, supaya MySQL tidak menolak karena masih ada baris yang merujuk.
 -- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS dosen_mata_kuliah;
 DROP TABLE IF EXISTS token_ingat;
 DROP TABLE IF EXISTS tugas_mahasiswa;
 DROP TABLE IF EXISTS tugas;
@@ -31,25 +32,26 @@ DROP TABLE IF EXISTS mata_kuliah;
 DROP TABLE IF EXISTS pengguna;
 
 -- ---------------------------------------------------------------------
--- 1. pengguna — akun admin & mahasiswa
+-- 1. pengguna — akun admin, mahasiswa, sipen, dan dosen
 --    R-01: satu email = satu akun. Collation *_ci membuat
 --    Nadia@kampus.ac.id dan nadia@kampus.ac.id dianggap email yang sama.
---    Peran tidak dapat diubah dari aplikasi; admin dibuat lewat CLI.
+--    Peran: admin dibuat lewat CLI, mahasiswa mendaftar sendiri, dosen dibuat
+--    admin, dan sipen = mahasiswa pengurus kelas yang ditunjuk admin.
 -- ---------------------------------------------------------------------
 CREATE TABLE pengguna (
     id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
     nama          VARCHAR(100) NOT NULL,
     email         VARCHAR(120) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,                       -- hasil password_hash(), bukan password asli
-    peran         ENUM('admin', 'mahasiswa') NOT NULL DEFAULT 'mahasiswa',
+    peran         ENUM('admin', 'mahasiswa', 'sipen', 'dosen') NOT NULL DEFAULT 'mahasiswa',
     foto          VARCHAR(64)  NULL,                           -- nama acak di public/uploads/foto; NULL = avatar inisial
-    angkatan      CHAR(2)      NULL,                           -- pilihan mahasiswa: 23, 24, 25, atau 26
-    kelas         CHAR(1)      NULL,                           -- pilihan mahasiswa: A, B, C, atau D
+    angkatan      CHAR(2)      NULL,                           -- mahasiswa & sipen: 23, 24, 25, atau 26
+    kelas         CHAR(1)      NULL,                           -- mahasiswa & sipen: A, B, C, atau D
     dibuat        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_pengguna_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Akun admin dan mahasiswa';
+  COMMENT='Akun admin, mahasiswa, sipen, dan dosen';
 
 -- ---------------------------------------------------------------------
 -- 2. mata_kuliah — "kategori" tugas, dikelola admin (F-10..F-13)
@@ -92,8 +94,8 @@ CREATE TABLE pendaftaran (
     mata_kuliah_id  INT UNSIGNED NOT NULL,
     status          ENUM('menunggu', 'disetujui', 'ditolak', 'dikeluarkan') NOT NULL DEFAULT 'menunggu',
     diajukan        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    diputuskan      DATETIME     NULL,                         -- waktu admin setujui / tolak / keluarkan
-    diputuskan_oleh INT UNSIGNED NULL,                         -- admin yang memutuskan
+    diputuskan      DATETIME     NULL,                         -- waktu admin/sipen setujui / tolak / keluarkan
+    diputuskan_oleh INT UNSIGNED NULL,                         -- admin atau sipen yang memutuskan
     PRIMARY KEY (id),
     UNIQUE KEY uq_pendaftaran (pengguna_id, mata_kuliah_id),  -- juga dipakai JOIN "tugas yang boleh dilihat"
     KEY idx_pendaftaran_status (status),                       -- hitung pengajuan 'menunggu' (badge menu Anggota)
@@ -109,7 +111,7 @@ CREATE TABLE pendaftaran (
   COMMENT='Pengajuan gabung mata kuliah dan keputusan admin';
 
 -- ---------------------------------------------------------------------
--- 4. tugas — to-do list per mata kuliah, hanya admin yang mengelola (F-30..F-36)
+-- 4. tugas — to-do list per mata kuliah, dikelola admin dan sipen kelasnya (F-30..F-36)
 --    File lampiran disimpan di storage/uploads/lampiran dengan nama acak;
 --    nama asli hanya disimpan di kolom lampiran_nama (aturan keamanan no. 8).
 -- ---------------------------------------------------------------------
@@ -124,7 +126,7 @@ CREATE TABLE tugas (
     lampiran_nama   VARCHAR(255) NULL,                         -- nama asli untuk ditampilkan & diunduh
     lampiran_mime   VARCHAR(100) NULL,                         -- hasil finfo, dipakai header Content-Type
     lampiran_ukuran INT UNSIGNED NULL,                         -- byte
-    dibuat_oleh     INT UNSIGNED NOT NULL,                     -- admin pembuat ("Ditambahkan oleh ...")
+    dibuat_oleh     INT UNSIGNED NOT NULL,                     -- admin/sipen pembuat ("Ditambahkan oleh ...")
     dibuat          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     diubah          DATETIME     NULL ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -183,3 +185,23 @@ CREATE TABLE token_ingat (
         REFERENCES pengguna (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Token login "Ingat saya" (hanya hash yang disimpan)';
+
+-- ---------------------------------------------------------------------
+-- 7. dosen_mata_kuliah — mata kuliah yang diampu dosen (ditugaskan admin)
+--    Dosen hanya MEMANTAU: melihat tugas dan file pengumpulan mahasiswa
+--    pada mata kuliah yang tercantum di tabel ini.
+-- ---------------------------------------------------------------------
+CREATE TABLE dosen_mata_kuliah (
+    id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    dosen_id       INT UNSIGNED NOT NULL,
+    mata_kuliah_id INT UNSIGNED NOT NULL,
+    ditugaskan     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_dosen_mata_kuliah (dosen_id, mata_kuliah_id),
+    KEY idx_dosen_mk (mata_kuliah_id),
+    CONSTRAINT fk_dosen_mk_pengguna FOREIGN KEY (dosen_id)
+        REFERENCES pengguna (id) ON DELETE CASCADE,
+    CONSTRAINT fk_dosen_mk_matkul FOREIGN KEY (mata_kuliah_id)
+        REFERENCES mata_kuliah (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Dosen pengampu tiap mata kuliah';

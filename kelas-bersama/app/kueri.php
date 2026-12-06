@@ -11,7 +11,30 @@
 
 function semuaMataKuliah(): array
 {
-    return db()->query('SELECT id, kode, nama, kapasitas FROM mata_kuliah ORDER BY nama')->fetchAll();
+    return db()->query('SELECT id, kode, nama, kapasitas, angkatan, kelas FROM mata_kuliah ORDER BY nama, angkatan, kelas')->fetchAll();
+}
+
+// Cakupan pengelola sebagai potongan WHERE + parameternya:
+//   admin → semua mata kuliah; sipen → hanya mata kuliah angkatan + kelasnya sendiri.
+// $alias = nama tabel mata_kuliah di query (teks tetap dari kode, bukan input).
+function cakupanKelola(array $pengguna, string $alias = 'mk'): array
+{
+    if (!preg_match('/^[a-z_]+$/', $alias)) {
+        throw new InvalidArgumentException('Alias tabel tidak valid.');
+    }
+    if ($pengguna['peran'] === 'admin') {
+        return ['1 = 1', []];
+    }
+    // Selain admin (sipen): wajib angkatan & kelas; nilai kosong tidak cocok dengan mata kuliah mana pun.
+    return ["$alias.angkatan = ? AND $alias.kelas = ?", [(string) $pengguna['angkatan'], (string) $pengguna['kelas']]];
+}
+
+// Mata kuliah yang boleh dikelola pengguna (admin: semua; sipen: kelasnya).
+function mataKuliahKelola(array $pengguna): array
+{
+    [$cakupan, $parameter] = cakupanKelola($pengguna);
+    return jalankan("SELECT mk.id, mk.kode, mk.nama, mk.kapasitas, mk.angkatan, mk.kelas
+        FROM mata_kuliah mk WHERE $cakupan ORDER BY mk.nama, mk.angkatan, mk.kelas", $parameter)->fetchAll();
 }
 
 // Mata kuliah yang pendaftarannya sudah 'disetujui' untuk mahasiswa ini (R-05).
@@ -32,9 +55,12 @@ function jumlahAnggotaDisetujui(int $idMataKuliah): int
     return (int) $query->fetchColumn();
 }
 
-function jumlahPengajuanMenunggu(): int
+// Badge menu Anggota: admin menghitung semua pengajuan, sipen hanya kelasnya.
+function jumlahPengajuanMenunggu(?array $pengelola = null): int
 {
-    return (int) db()->query("SELECT COUNT(*) FROM pendaftaran WHERE status = 'menunggu'")->fetchColumn();
+    [$cakupan, $parameter] = $pengelola ? cakupanKelola($pengelola) : ['1 = 1', []];
+    return (int) jalankan("SELECT COUNT(*) FROM pendaftaran p JOIN mata_kuliah mk ON mk.id = p.mata_kuliah_id
+        WHERE p.status = 'menunggu' AND $cakupan", $parameter)->fetchColumn();
 }
 
 // Angka di panel navy halaman masuk & daftar (PRD bagian 9: tampilkan jumlah mata kuliah).
@@ -162,14 +188,18 @@ function daftarTugasMahasiswa(int $idPengguna, array $filter, int $hal, int $per
     return ['baris' => $baris, 'paginasi' => $halaman];
 }
 
-// Daftar tugas admin + ringkasan pengumpulan "x/y selesai" (F-33).
-function daftarTugasAdmin(array $filter, int $hal, int $perHalaman): array
+// Daftar tugas admin/sipen + ringkasan pengumpulan "x/y selesai" (F-33).
+// $pengelola diisi → hanya tugas dari mata kuliah dalam cakupannya (sipen: kelasnya sendiri).
+function daftarTugasAdmin(array $filter, int $hal, int $perHalaman, ?array $pengelola = null): array
 {
     [$kondisi, $parameter] = kondisiFilterTugas($filter, false);
-    $dari = "FROM tugas t JOIN mata_kuliah mk ON mk.id = t.mata_kuliah_id WHERE $kondisi";
+    [$cakupan, $parameterCakupan] = $pengelola ? cakupanKelola($pengelola) : ['1 = 1', []];
+    $parameter = array_merge($parameter, $parameterCakupan);
+    $dari = "FROM tugas t JOIN mata_kuliah mk ON mk.id = t.mata_kuliah_id WHERE $kondisi AND $cakupan";
 
     $halaman = paginasi((int) jalankan("SELECT COUNT(*) $dari", $parameter)->fetchColumn(), $hal, $perHalaman);
     $baris = jalankan("SELECT t.id, t.judul, t.deadline, mk.id AS mk_id, mk.nama AS mk_nama, mk.kode AS mk_kode, mk.warna AS mk_warna,
+            mk.angkatan AS mk_angkatan, mk.kelas AS mk_kelas,
             (SELECT COUNT(*) FROM pendaftaran pa
                 WHERE pa.mata_kuliah_id = t.mata_kuliah_id AND pa.status = 'disetujui') AS jumlah_anggota,
             (SELECT COUNT(*) FROM tugas_mahasiswa tm
@@ -199,15 +229,18 @@ function tugasUntukMahasiswa(int $idTugas, int $idPengguna): ?array
     return $query->fetch() ?: null;
 }
 
-function tugasUntukAdmin(int $idTugas): ?array
+// Detail tugas untuk admin/sipen: null jika tugas tidak ada ATAU di luar cakupan
+// pengelola (sipen membuka tugas kelas lain → 404, cegah IDOR).
+function tugasUntukPengelola(int $idTugas, array $pengelola): ?array
 {
-    $query = db()->prepare('SELECT t.*, mk.nama AS mk_nama, mk.kode AS mk_kode, mk.warna AS mk_warna, pb.nama AS pembuat_nama
+    [$cakupan, $parameter] = cakupanKelola($pengelola);
+    $baris = jalankan("SELECT t.*, mk.nama AS mk_nama, mk.kode AS mk_kode, mk.warna AS mk_warna,
+            mk.angkatan AS mk_angkatan, mk.kelas AS mk_kelas, pb.nama AS pembuat_nama
         FROM tugas t
         JOIN mata_kuliah mk ON mk.id = t.mata_kuliah_id
         LEFT JOIN pengguna pb ON pb.id = t.dibuat_oleh
-        WHERE t.id = ?');
-    $query->execute([$idTugas]);
-    return $query->fetch() ?: null;
+        WHERE t.id = ? AND $cakupan", array_merge([$idTugas], $parameter))->fetch();
+    return $baris ?: null;
 }
 
 // ===== BAGIAN 5: DASHBOARD =====
@@ -245,7 +278,7 @@ function statistikAdmin(): array
     return array_map('intval', db()->query("SELECT
             (SELECT COUNT(*) FROM tugas) AS tugas,
             (SELECT COUNT(DISTINCT pengguna_id) FROM pendaftaran WHERE status = 'disetujui') AS mahasiswa_aktif,
-            (SELECT COUNT(*) FROM pengguna WHERE peran = 'mahasiswa') AS mahasiswa_total,
+            (SELECT COUNT(*) FROM pengguna WHERE peran IN ('mahasiswa', 'sipen')) AS mahasiswa_total,
             (SELECT COUNT(*) FROM mata_kuliah) AS mata_kuliah,
             (SELECT COUNT(*) FROM pendaftaran WHERE status = 'menunggu') AS menunggu")->fetch());
 }
@@ -264,11 +297,11 @@ function tugasTerdekatAdmin(): ?array
     return $baris ?: null;
 }
 
- // ===== BAGIAN 6: QUERY DOSEN =====
+// ===== BAGIAN 6: QUERY DOSEN (hanya mata kuliah yang ditugaskan admin) =====
 
 function mataKuliahDosen(int $idDosen): array
 {
-    $query = db()->prepare("SELECT mk.id, mk.kode, mk.nama, mk.deskripsi, mk.kapasitas,
+    $query = db()->prepare("SELECT mk.id, mk.kode, mk.nama, mk.deskripsi, mk.kapasitas, mk.angkatan, mk.kelas, mk.warna,
             (SELECT COUNT(*) FROM pendaftaran p
                 WHERE p.mata_kuliah_id = mk.id AND p.status = 'disetujui') AS jumlah_mahasiswa,
             (SELECT COUNT(*) FROM tugas t
@@ -276,7 +309,7 @@ function mataKuliahDosen(int $idDosen): array
         FROM dosen_mata_kuliah dm
         JOIN mata_kuliah mk ON mk.id = dm.mata_kuliah_id
         WHERE dm.dosen_id = ?
-        ORDER BY mk.nama ASC");
+        ORDER BY mk.nama, mk.angkatan, mk.kelas");
     $query->execute([$idDosen]);
     return $query->fetchAll();
 }
@@ -319,7 +352,7 @@ function daftarHasilTugasDosen(int $idDosen, int $idTugas): array
     return $query->fetchAll();
 }
 
- // ===== BAGIAN 7: QUERY PENUGASAN DOSEN (ADMIN) =====
+// ===== BAGIAN 7: QUERY PENUGASAN DOSEN (ADMIN) =====
 
 function daftarAkunDosen(): array
 {

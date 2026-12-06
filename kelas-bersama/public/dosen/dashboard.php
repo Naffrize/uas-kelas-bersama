@@ -1,8 +1,18 @@
 <?php
+// =====================================================================
+// public/dosen/dashboard.php — LOGIKA dashboard dosen
+// Tampilan (HTML): app/tampilan/dosen/dashboard.html.
+// Dosen hanya MEMANTAU mata kuliah yang ditugaskan admin (tabel dosen_mata_kuliah):
+// jumlah mata kuliah, tugas, dan file pengumpulan dari anggota yang disetujui.
+// =====================================================================
+
+// ===== BAGIAN 1: KEAMANAN & GUARD =====
 require __DIR__ . '/../../app/keamanan.php';
 require __DIR__ . '/../../app/auth.php';
 
 $pengguna = wajibDosen();
+
+// ===== BAGIAN 2: STATISTIK =====
 $daftarMk = mataKuliahDosen((int) $pengguna['id']);
 
 $query = db()->prepare("SELECT
@@ -21,6 +31,7 @@ $query = db()->prepare("SELECT
 $query->execute([$pengguna['id']]);
 $statistik = $query->fetch();
 
+// ===== BAGIAN 3: TAMPILKAN HTML =====
 tampilkanHalaman('dosen/dashboard', [
     'judulHalaman' => 'Dashboard dosen',
     'menuAktif' => 'dashboard',
@@ -38,9 +49,11 @@ tampilkanHalaman('dosen/dashboard', [
             'id' => (int) $mk['id'],
             'kode' => $mk['kode'],
             'nama' => $mk['nama'],
+            'kelompok' => namaKelompok($mk['angkatan'], $mk['kelas']),
+            'warna' => warnaMatkul($mk['warna']),
             'jumlahMahasiswa' => (int) $mk['jumlah_mahasiswa'],
             'jumlahTugas' => (int) $mk['jumlah_tugas'],
-           'alamat' => url('dosen/detail-matkul.php?id=' . (int) $mk['id']),
+            'alamat' => url('dosen/detail-matkul.php?mk=' . (int) $mk['id']),
         ];
     }, $daftarMk),
 ]);

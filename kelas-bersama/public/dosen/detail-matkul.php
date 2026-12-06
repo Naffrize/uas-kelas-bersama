@@ -1,9 +1,18 @@
 <?php
+// =====================================================================
+// public/dosen/detail-matkul.php — LOGIKA detail mata kuliah untuk dosen
+// Tampilan (HTML): app/tampilan/dosen/matkul.html.
+// ?mk=ID. Hanya mata kuliah yang ditugaskan kepada dosen ini; selain itu 404 (cegah IDOR).
+// =====================================================================
+
+// ===== BAGIAN 1: KEAMANAN & GUARD =====
 require __DIR__ . '/../../app/keamanan.php';
 require __DIR__ . '/../../app/auth.php';
-
 $pengguna = wajibDosen();
-$idMk = ambilId(ambilGet('id'));
+// "mk" dipakai juga oleh pilihan mata kuliah di topbar; "id" = alamat lama.
+$idMk = ambilId(ambilGet('mk')) ?: ambilId(ambilGet('id'));
+
+// ===== BAGIAN 2: DATA MATA KULIAH & TUGAS =====
 
 $daftarMk = mataKuliahDosen((int) $pengguna['id']);
 $mk = null;
@@ -33,6 +42,7 @@ $kartuTugas = array_map(function ($tugas) {
     ];
 }, $daftarTugas);
 
+// ===== BAGIAN 3: TAMPILKAN HTML =====
 tampilkanHalaman('dosen/matkul', [
     'judulHalaman' => $mk['nama'],
     'menuAktif' => 'matkul',
@@ -42,6 +52,8 @@ tampilkanHalaman('dosen/matkul', [
         'kode' => $mk['kode'],
         'nama' => $mk['nama'],
         'deskripsi' => $mk['deskripsi'],
+        'kelompok' => namaKelompok($mk['angkatan'], $mk['kelas']),
+        'warna' => warnaMatkul($mk['warna']),
         'jumlahMahasiswa' => (int) $mk['jumlah_mahasiswa'],
         'jumlahTugas' => (int) $mk['jumlah_tugas'],
     ],

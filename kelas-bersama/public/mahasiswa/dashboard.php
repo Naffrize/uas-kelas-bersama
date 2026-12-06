@@ -4,6 +4,7 @@
 // F-25 empty state · F-60 salam · F-61 statistik · F-62 banner progres pribadi ·
 // F-63 "Jangan terlewat" · cari & filter singkat.
 // Tampilan (HTML): app/tampilan/mahasiswa/dashboard.html (desain 10, 11, 12; modal m15).
+// Sipen memakai dashboard yang sama + panel "Kelas yang kamu urus".
 // =====================================================================
 
 // ===== BAGIAN 1: KEAMANAN & GUARD =====
@@ -29,6 +30,19 @@ if ($mkDiikuti) {
     $jumlahMenungguSaya = (int) $query->fetchColumn();
 }
 
+// Panel sipen: ringkasan kelas yang diurus (hanya mata kuliah angkatan + kelasnya).
+$panelSipen = null;
+if ($pengguna['peran'] === 'sipen') {
+    [$cakupan, $parameterCakupan] = cakupanKelola($pengguna);
+    $panelSipen = [
+        'kelompok' => namaKelompok($pengguna['angkatan'], $pengguna['kelas']),
+        'jumlahMk' => count(mataKuliahKelola($pengguna)),
+        'jumlahTugas' => (int) jalankan("SELECT COUNT(*) FROM tugas t JOIN mata_kuliah mk ON mk.id = t.mata_kuliah_id
+            WHERE $cakupan", $parameterCakupan)->fetchColumn(),
+        'menunggu' => jumlahPengajuanMenunggu($pengguna),
+    ];
+}
+
 // Judul kartu daftar mengikuti pencarian/filter (desain 11 "1 hasil ditemukan", 12 "1 tugas dikerjakan").
 $totalDaftar = $daftarRingkas['paginasi']['total'];
 $judulDaftar = match (true) {
@@ -45,6 +59,7 @@ tampilkanHalaman('mahasiswa/dashboard', [
     'pengguna' => $pengguna,
     'salam' => salam(),
     'namaDepan' => namaDepan($pengguna['nama']),
+    'panelSipen' => $panelSipen,
     'adaMkDiikuti' => (bool) $mkDiikuti,
     'jumlahMenungguSaya' => $jumlahMenungguSaya,
     'kartu' => [

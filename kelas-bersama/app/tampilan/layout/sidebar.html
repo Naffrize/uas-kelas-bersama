@@ -1,8 +1,8 @@
-﻿{{! =====================================================================
-    app/tampilan/layout/sidebar.html â€” navigasi samping layar lebar (desain 10/20)
-    Menu berbeda untuk admin & mahasiswa (PRD bagian 9); menu aktif berwarna gold.
-    Data dari dataTataLetak() di app/tampilan.php: menuUtama, adalahAdmin,
-    alamatDashboard, avatarPengguna, profilAktif.
+{{! =====================================================================
+    app/tampilan/layout/sidebar.html — navigasi samping layar lebar (desain 10/20)
+    Menu berbeda untuk admin, dosen, sipen, dan mahasiswa; menu aktif berwarna gold.
+    Data dari dataTataLetak() di app/tampilan.php: menuUtama, adalahAdmin, adalahDosen,
+    adalahSipen, adalahMahasiswa, kelasSipen, alamatDashboard, avatarPengguna, profilAktif.
     ===================================================================== }}
 <aside class="fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col overflow-y-auto bg-navy px-6 pb-8 pt-9 text-white lg:flex" aria-label="Navigasi utama">
     <a href="{{alamatDashboard}}" class="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
@@ -25,9 +25,12 @@
     </nav>
 
     <div class="mt-6 rounded-lg bg-navy-muda p-4">
-        <p class="label-emas">{{#adalahAdmin}}Akses admin{{/adalahAdmin}}{{#adalahDosen}}Akses dosen{{/adalahDosen}}{{^adalahAdmin}}{{^adalahDosen}}Akses mahasiswa{{/adalahDosen}}{{/adalahAdmin}}</p>
+        <p class="label-emas">{{#adalahAdmin}}Akses admin{{/adalahAdmin}}{{#adalahDosen}}Akses dosen{{/adalahDosen}}{{#adalahSipen}}Akses sipen{{/adalahSipen}}{{#adalahMahasiswa}}Akses mahasiswa{{/adalahMahasiswa}}</p>
         <p class="mt-3 text-xs leading-5 text-white/90">
-            {{#adalahAdmin}}Kelola mata kuliah, tugas, dan persetujuan anggota.{{/adalahAdmin}}{{#adalahDosen}}Akses mata kuliah yang ditugaskan dan file pengumpulan mahasiswa.{{/adalahDosen}}{{^adalahAdmin}}{{^adalahDosen}}Lihat tugas mata kuliahmu. Atur progresmu sendiri.{{/adalahDosen}}{{/adalahAdmin}}
+            {{#adalahAdmin}}Kelola mata kuliah, tugas, akun dosen, sipen, dan persetujuan anggota.{{/adalahAdmin}}
+            {{#adalahDosen}}Pantau mata kuliah yang ditugaskan dan file pengumpulan mahasiswa.{{/adalahDosen}}
+            {{#adalahSipen}}Pengurus {{kelasSipen}}. Kelola tugas & anggota kelasmu, sambil mencatat progresmu sendiri.{{/adalahSipen}}
+            {{#adalahMahasiswa}}Lihat tugas mata kuliahmu. Atur progresmu sendiri.{{/adalahMahasiswa}}
         </p>
     </div>
 

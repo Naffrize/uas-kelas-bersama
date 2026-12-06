@@ -1,4 +1,8 @@
-
+{{! =====================================================================
+    app/tampilan/dosen/daftar-matkul.html — daftar mata kuliah yang diampu dosen
+    Logika: public/dosen/matkul.php. Data: adaMataKuliah, daftarMataKuliah
+    (kode, nama, deskripsi, kelompok, warna, jumlahMahasiswa, jumlahTugas, alamat).
+    ===================================================================== }}
 <main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
     <p class="remah">Workspace / Dosen</p>
 
@@ -21,8 +25,8 @@
     {{#adaMataKuliah}}
         <div class="mt-8 grid gap-5 md:grid-cols-2">
             {{#daftarMataKuliah}}
-                <article class="kartu flex flex-col p-6 transition hover:border-slate/40">
-                    <p class="label-kecil">Kode MK · {{kode}}</p>
+                <article class="flex flex-col rounded-xl border border-mk-aksen/40 bg-mk-latar p-6" data-warna="{{warna}}">
+                    <p class="label-kecil text-mk-teks">Kode MK · {{kode}} · {{kelompok}}</p>
 
                     <h2 class="mt-3 text-xl font-bold">{{nama}}</h2>
 

@@ -1,20 +1,16 @@
 {{! =====================================================================
-    app/tampilan/register.html — registrasi mahasiswa (desain 02-register)
+    app/tampilan/register.html — registrasi mahasiswa (satu kolom; revisi: tidak lagi dua sisi)
     Logika: public/register.php. Data: nilai (nama, email), galat (pesan per isian), adaGalat.
     Isian bermasalah diberi class masukan-galat + pesan merah di bawahnya.
     ===================================================================== }}
-<div class="min-h-screen lg:grid lg:grid-cols-[40%_1fr]">
-    {{> layout/panel-auth}}
+<div class="flex min-h-screen flex-col">
+    {{> layout/kepala-tamu}}
 
-    <main id="konten" class="flex min-h-screen flex-col justify-center px-6 py-12 lg:px-16">
-        <div class="mx-auto w-full max-w-[440px]">
-            <p class="mb-12 flex items-center gap-3 lg:hidden">
-                <img src="{{dasar}}assets/img/logo-kb-ikon.png" alt="" class="size-10">
-                <span class="text-[13px] font-bold tracking-wide">KELAS BERSAMA</span>
-            </p>
+    <main id="konten" class="flex flex-1 flex-col items-center justify-center px-6 py-10 lg:py-16">
+        <div class="kartu w-full max-w-[480px] p-6 shadow-sm sm:p-10">
 
             <p class="remah">Akun mahasiswa</p>
-            <h1 class="mt-5 text-[28px] font-bold leading-10 tracking-tight lg:text-4xl lg:leading-[46px]">Mulai belajar bersama.</h1>
+            <h1 class="mt-4 text-[28px] font-bold leading-10 tracking-tight lg:text-[32px] lg:leading-[42px]">Mulai belajar bersama.</h1>
             <p class="mt-4 text-sm text-slate">Daftar, pilih angkatan dan kelas, lalu tentukan mata kuliah yang ingin kamu ikuti.</p>
 
             {{#adaGalat}}
@@ -48,11 +44,11 @@
                            minlength="8" maxlength="72" autocomplete="new-password" required {{#galat.konfirmasi}}aria-invalid="true" aria-describedby="galat-konfirmasi"{{/galat.konfirmasi}}>
                     {{#galat.konfirmasi}}<p class="galat-isian" id="galat-konfirmasi">{{galat.konfirmasi}}</p>{{/galat.konfirmasi}}
                 </div>
-                <button type="submit" class="tombol tombol-emas w-full">Daftar &amp; pilih mata kuliah</button>
+                <button type="submit" class="tombol tombol-emas w-full">Daftar &amp; pilih kelas</button>
             </form>
 
             <a href="{{dasar}}login.php" class="tombol tombol-putih mt-5 w-full">Sudah punya akun? Masuk</a>
-            <p class="mt-6 text-xs leading-[17px] text-slate">Pendaftaran ini untuk mahasiswa. Akses admin diberikan oleh pengelola kelas.</p>
+            <p class="mt-6 text-xs leading-[17px] text-slate">Pendaftaran ini untuk mahasiswa. Akun dosen dibuat admin, dan sipen ditunjuk admin dari akun mahasiswa.</p>
         </div>
     </main>
 </div>

@@ -1,17 +1,26 @@
-﻿{{! =====================================================================
-    app/tampilan/admin/matkul.html ΓÇö kelola mata kuliah
-    Desain 26 ("Kelas" ΓåÆ "Mata kuliah", "Kode undangan" ΓåÆ "Kode MK"); modal m06, m07, m08.
+{{! =====================================================================
+    app/tampilan/admin/matkul.html — kelola mata kuliah
+    Desain 26 ("Kelas" → "Mata kuliah", "Kode undangan" → "Kode MK"); modal m06, m07, m08.
     Logika: public/admin/matkul.php. Data: jumlahMataKuliah, daftarMataKuliah,
-    daftarModalForm (idModal, mataKuliah, nilai, galat, bukaSaatMuat).
+    daftarModalForm (idModal, mataKuliah, nilai, galat, bukaSaatMuat), daftarDosenGlobal.
     ===================================================================== }}
 <main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
     <a href="{{dasar}}admin/dashboard.php" class="tombol tombol-putih w-full lg:w-auto lg:px-8"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg> Kembali ke dashboard</a>
     <h1 class="judul-halaman mt-6">Mata kuliah</h1>
     <p class="teks-sekunder mt-3">Atur angkatan, kelas, kode, nama, dan kapasitas mata kuliah.</p>
 
-    <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <h2 class="text-xl font-semibold">{{jumlahMataKuliah}} mata kuliah dikelola</h2>
-        <button type="button" class="tombol tombol-emas sm:ml-4 sm:w-56" data-buka-modal="modal-buat-matkul"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg> Buat mata kuliah</button>
+    <div class="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center">
+        <h2 class="text-xl font-semibold">{{jumlahMataKuliah}} mata kuliah {{#adaFilterKelompok}}di kelas ini{{/adaFilterKelompok}}{{^adaFilterKelompok}}dikelola{{/adaFilterKelompok}}</h2>
+        <!-- Filter per kelas (GET kelompok) -->
+        <form method="get" action="{{dasar}}admin/matkul.php" class="flex gap-2 lg:ml-auto">
+            <label for="filter-kelompok" class="sr-only">Tampilkan kelas</label>
+            <div class="relative min-w-0 flex-1 lg:w-60 lg:flex-none">
+                <select id="filter-kelompok" name="kelompok" class="masukan appearance-none pr-10" data-kirim-otomatis>{{#opsiKelompok}}<option value="{{nilai}}"{{#terpilih}} selected{{/terpilih}}>{{label}}</option>{{/opsiKelompok}}</select>
+                {{> komponen/panah-pilihan}}
+            </div>
+            <noscript><button type="submit" class="tombol tombol-putih">Tampilkan</button></noscript>
+        </form>
+        <button type="button" class="tombol tombol-emas lg:w-56" data-buka-modal="modal-buat-matkul"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg> Buat mata kuliah</button>
     </div>
 
     {{^daftarMataKuliah}}
@@ -39,34 +48,48 @@
                             <p class="mb-3 line-clamp-2 text-sm leading-[22px] text-slate">{{deskripsi}}</p>
                         {{/deskripsi}}
                         <p class="text-[15px] text-slate">
-                            {{jumlahAnggota}} / {{kapasitas}} anggota
+                            {{jumlahAnggota}} / {{kapasitas}} anggota ·
                             {{jumlahTugas}} tugas
                         </p>
                         {{#jumlahMenunggu}}
                             <p class="mt-3"><span class="lencana bg-gold-muda text-navy">{{jumlahMenunggu}} pengajuan menunggu</span></p>
                         {{/jumlahMenunggu}}
-                        <!-- Informasi dan penugasan dosen -->
-<div class="mt-5 rounded-xl border border-slate-200 p-4">
-    <p class="text-sm font-semibold">Dosen pengampu</p>
-    {{#daftarDosen}}
-        <p class="mt-2 text-sm">{{nama}} <span class="text-slate">({{email}})</span></p>
-    {{/daftarDosen}}
-    {{^daftarDosen}}
-        <p class="mt-2 text-sm text-slate">Belum ada dosen ditugaskan.</p>
-    {{/daftarDosen}}
-
-    <form method="post" action="{{dasar}}admin/dosen-penugasan.php" class="mt-3 flex flex-col gap-2 sm:flex-row">
-        <input type="hidden" name="csrf" value="{{csrf}}">
-        <input type="hidden" name="mata_kuliah_id" value="{{id}}">
-        <select name="dosen_id" required class="masukan min-w-0 flex-1">
-            <option value="">Pilih dosen</option>
-            {{#daftarDosenGlobal}}
-                <option value="{{id}}">{{nama}} ({{email}})</option>
-            {{/daftarDosenGlobal}}
-        </select>
-        <button type="submit" class="tombol tombol-putih px-3">Tugaskan</button>
-    </form>
-</div>
+                        <!-- Dosen pengampu: tugaskan / lepas (dosen-penugasan.php) -->
+                        <div class="mt-5 rounded-lg border p-4">
+                            <p class="text-sm font-semibold">Dosen pengampu</p>
+                            {{#daftarDosen}}
+                                <div class="mt-2 flex items-center justify-between gap-3 text-sm">
+                                    <p class="min-w-0 truncate">{{nama}} <span class="text-slate">· {{email}}</span></p>
+                                    <form method="post" action="{{dasar}}admin/dosen-penugasan.php"
+                                          data-konfirmasi data-judul="Lepas dosen pengampu?" data-pesan="{{nama}} tidak lagi dapat memantau tugas dan pengumpulan mata kuliah ini." data-tombol="Ya, lepas">
+                                        <input type="hidden" name="csrf" value="{{csrf}}">
+                                        <input type="hidden" name="aksi" value="lepas">
+                                        <input type="hidden" name="mata_kuliah_id" value="{{idMatkul}}">
+                                        <input type="hidden" name="dosen_id" value="{{id}}">
+                                        <button type="submit" class="tautan text-xs">Lepas</button>
+                                    </form>
+                                </div>
+                            {{/daftarDosen}}
+                            {{^daftarDosen}}
+                                <p class="mt-2 text-sm text-slate">Belum ada dosen ditugaskan.</p>
+                            {{/daftarDosen}}
+                            {{#adaDosenGlobal}}
+                                <form method="post" action="{{dasar}}admin/dosen-penugasan.php" class="mt-3 flex flex-col gap-2 sm:flex-row">
+                                    <input type="hidden" name="csrf" value="{{csrf}}">
+                                    <input type="hidden" name="aksi" value="tugaskan">
+                                    <input type="hidden" name="mata_kuliah_id" value="{{id}}">
+                                    <label for="dosen-mk-{{id}}" class="sr-only">Pilih dosen untuk {{nama}}</label>
+                                    <select id="dosen-mk-{{id}}" name="dosen_id" required class="masukan min-w-0 flex-1">
+                                        <option value="">Pilih dosen</option>
+                                        {{#daftarDosenGlobal}}<option value="{{id}}">{{nama}}</option>{{/daftarDosenGlobal}}
+                                    </select>
+                                    <button type="submit" class="tombol tombol-putih px-4">Tugaskan</button>
+                                </form>
+                            {{/adaDosenGlobal}}
+                            {{^daftarDosenGlobal}}
+                                <p class="mt-2 text-xs text-slate">Belum ada akun dosen. <a href="{{dasar}}admin/dosen.php" class="tautan">Buat akun dosen</a></p>
+                            {{/daftarDosenGlobal}}
+                        </div>
                         <div class="mt-auto grid gap-3 pt-6 sm:grid-cols-[1.4fr_1fr_1fr]">
                             <a href="{{dasar}}admin/anggota.php?mk={{id}}&amp;tab={{#jumlahMenunggu}}menunggu{{/jumlahMenunggu}}{{^jumlahMenunggu}}disetujui{{/jumlahMenunggu}}" class="tombol tombol-emas px-3">Lihat anggota</a>
                             <button type="button" class="tombol tombol-putih px-3" data-buka-modal="modal-edit-matkul-{{id}}">Edit</button>
@@ -89,7 +112,7 @@
 </main>
 
 {{#daftarModalForm}}
-    <!-- Modal buat (m06) / edit (m07) mata kuliah test -->
+    <!-- Modal buat (m06) / edit (m07) mata kuliah -->
     <dialog id="{{idModal}}" class="modal" aria-labelledby="{{idModal}}-judul" {{#bukaSaatMuat}}data-buka-saat-muat{{/bukaSaatMuat}}>
         <form method="post" action="{{dasar}}admin/matkul-simpan.php" class="modal-isi" novalidate>
             <input type="hidden" name="csrf" value="{{csrf}}">
@@ -132,7 +155,7 @@
                 <div>
                     <label for="{{idModal}}-kapasitas" class="label">Kapasitas anggota *</label>
                     <input id="{{idModal}}-kapasitas" name="kapasitas" type="number" min="1" max="500" step="1" required class="masukan{{#galat.kapasitas}} masukan-galat{{/galat.kapasitas}}" value="{{nilai.kapasitas}}">
-                    <p class="bantuan">Wajib 1ΓÇô500. Tidak kurang dari jumlah anggota aktif{{#mataKuliah}} ({{mataKuliah.jumlahAnggota}} orang){{/mataKuliah}}.</p>
+                    <p class="bantuan">Wajib 1–500. Tidak kurang dari jumlah anggota aktif{{#mataKuliah}} ({{mataKuliah.jumlahAnggota}} orang){{/mataKuliah}}.</p>
                     {{#galat.kapasitas}}<p class="galat-isian" id="galat-kapasitas">{{galat.kapasitas}}</p>{{/galat.kapasitas}}
                 </div>
                 <fieldset>

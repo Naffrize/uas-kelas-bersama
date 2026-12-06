@@ -1,10 +1,16 @@
+{{! =====================================================================
+    app/tampilan/dosen/pengumpulan.html — file pengumpulan satu tugas (dosen)
+    Logika: public/dosen/pengumpulan.php. Data: tugas (judul, kode, namaMk, kelompok, alamatMk),
+    jumlahHasil, adaHasil, daftarHasil (nama, email, namaFile, tanggal, bisaPratinjau, alamat*).
+    ===================================================================== }}
 <main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
     <p class="remah">Workspace / Dosen / Pengumpulan</p>
+    <a href="{{tugas.alamatMk}}" class="tautan mt-5 inline-flex items-center gap-2"><span aria-hidden="true">←</span> Kembali ke {{tugas.namaMk}}</a>
 
     <section class="kartu mt-5 p-6 lg:p-8">
         <p class="label-kecil">Kode MK · {{tugas.kode}}</p>
         <h1 class="judul-halaman mt-3">{{tugas.judul}}</h1>
-        <p class="teks-sekunder mt-2">{{tugas.namaMk}}</p>
+        <p class="teks-sekunder mt-2">{{tugas.namaMk}} · {{tugas.kelompok}}</p>
         <p class="mt-5 text-sm text-slate">{{jumlahHasil}} file pengumpulan tersedia</p>
     </section>
 

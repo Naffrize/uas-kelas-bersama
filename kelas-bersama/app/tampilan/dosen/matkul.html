@@ -1,3 +1,8 @@
+{{! =====================================================================
+    app/tampilan/dosen/matkul.html — detail mata kuliah untuk dosen: daftar tugas + jumlah pengumpulan
+    Logika: public/dosen/detail-matkul.php. Data: mk (kode, nama, deskripsi, kelompok, warna,
+    jumlahMahasiswa, jumlahTugas), adaTugas, daftarTugas.
+    ===================================================================== }}
 <main id="konten" class="mx-auto max-w-[1180px] px-6 pb-28 pt-8 lg:px-10 lg:pb-12">
    <p class="remah">
     <a href="{{dasar}}dosen/dashboard.php" class="tautan">Workspace</a>
@@ -12,8 +17,8 @@
     Kembali ke daftar mata kuliah
 </a>
 
-    <section class="kartu mt-5 p-6 lg:p-8">
-        <p class="label-kecil">Kode mata kuliah · {{mk.kode}}</p>
+    <section class="mt-5 rounded-xl border border-mk-aksen/40 bg-mk-latar p-6 lg:p-8" data-warna="{{mk.warna}}">
+        <p class="label-kecil text-mk-teks">Kode mata kuliah · {{mk.kode}} · {{mk.kelompok}}</p>
         <h1 class="judul-halaman mt-3">{{mk.nama}}</h1>
         {{#mk.deskripsi}}
             <p class="teks-sekunder mt-3">{{mk.deskripsi}}</p>

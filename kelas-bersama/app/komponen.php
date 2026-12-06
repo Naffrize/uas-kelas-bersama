@@ -91,7 +91,7 @@ function dataModalFilter(array $filter, array $daftarMk, bool $untukMahasiswa, s
 {
     $opsiMk = ['' => 'Semua mata kuliah'];
     foreach ($daftarMk as $mk) {
-        $opsiMk[$mk['id']] = $mk['nama'];
+        $opsiMk[$mk['id']] = labelMataKuliah($mk); // admin: "Nama · 25A"; mahasiswa: nama saja
     }
     return [
         'alamat' => $alamatTujuan,

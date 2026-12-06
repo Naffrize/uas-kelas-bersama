@@ -158,8 +158,27 @@ function ambilId(string $nilai): int
 
 const NAMA_BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const NAMA_BULAN_PENDEK = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+// Skala satu angkatan: mahasiswa, sipen, dan mata kuliah dipetakan ke angkatan + kelas.
 const PILIHAN_ANGKATAN = ['23' => 'Angkatan 23', '24' => 'Angkatan 24', '25' => 'Angkatan 25', '26' => 'Angkatan 26'];
 const PILIHAN_KELAS = ['A' => 'Kelas A', 'B' => 'Kelas B', 'C' => 'Kelas C', 'D' => 'Kelas D'];
+
+// ('25', 'A') → "Angkatan 25 · Kelas A"; belum diatur → teks pengganti.
+function namaKelompok(?string $angkatan, ?string $kelas, string $kosong = 'Angkatan & kelas belum diatur'): string
+{
+    if (!array_key_exists((string) $angkatan, PILIHAN_ANGKATAN) || !array_key_exists((string) $kelas, PILIHAN_KELAS)) {
+        return $kosong;
+    }
+    return PILIHAN_ANGKATAN[$angkatan] . ' · ' . PILIHAN_KELAS[$kelas];
+}
+
+// Nama mata kuliah + kelasnya untuk pilihan <select>: "Pemrograman Web · 25A".
+// Perlu karena satu angkatan bisa punya mata kuliah bernama sama di beberapa kelas.
+function labelMataKuliah(array $mk): string
+{
+    $angkatan = (string) ($mk['angkatan'] ?? '');
+    $kelas = (string) ($mk['kelas'] ?? '');
+    return $mk['nama'] . ($angkatan !== '' && $kelas !== '' ? ' · ' . $angkatan . $kelas : '');
+}
 
 // "2026-11-19 23:59:00" → "19 November 2026, 23.59 WITA"
 function formatTanggalIndo(?string $waktu, bool $denganJam = true): string
@@ -335,7 +354,8 @@ function tampilkanGalat(int $kode, string $judul, string $pesan): void
     // Tombol kembali menyesuaikan status login.
     [$tujuan, $label] = match ($_SESSION['peran'] ?? '') {
         'admin' => ['admin/dashboard.php', 'Kembali ke dashboard'],
-        'mahasiswa' => ['mahasiswa/dashboard.php', 'Kembali ke dashboard'],
+        'dosen' => ['dosen/dashboard.php', 'Kembali ke dashboard'],
+        'mahasiswa', 'sipen' => ['mahasiswa/dashboard.php', 'Kembali ke dashboard'],
         default => ['login.php', 'Ke halaman masuk'],
     };
     echo renderTemplat('galat', dataUmum($judul) + [
